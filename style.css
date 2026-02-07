@@ -228,83 +228,105 @@ img {
 }
 
 /* ==========================================================================
-   Hero Section - Blueprint Grid Effect
+   Hero Section - Architecture Blueprint Style
    ========================================================================== */
 
-.hero-section {
+.hero-architecture {
   position: relative;
-  min-height: 80vh;
+  min-height: 70vh;
   display: flex;
   align-items: center;
-  justify-content: center;
   overflow: hidden;
-  background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+  background: #1a1a1a;
 }
 
-.hero-blueprint-bg {
+/* Background Image Layer */
+.hero-background {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+  background-size: cover;
+  background-position: center center;
+  z-index: 1;
+}
+
+/* Blueprint Grid Overlay */
+.hero-blueprint-overlay {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
   background-image: 
-    linear-gradient(0deg, var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 40px 40px;
-  animation: blueprintMove 30s linear infinite;
-  opacity: 0.5;
+    linear-gradient(0deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 30px 30px;
+  z-index: 2;
+  animation: blueprintShift 60s linear infinite;
 }
 
-@keyframes blueprintMove {
+@keyframes blueprintShift {
   0% {
     background-position: 0 0;
   }
   100% {
-    background-position: 40px 40px;
+    background-position: 30px 30px;
   }
 }
 
-.hero-blueprint-bg::after {
-  content: '';
+/* Sketch Line Overlay */
+.hero-sketch-overlay {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
   bottom: 0;
-  background: radial-gradient(circle at center, transparent 0%, rgba(255,255,255,0.8) 100%);
+  background-image: 
+    repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 10px,
+      rgba(255, 255, 255, 0.01) 10px,
+      rgba(255, 255, 255, 0.01) 11px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent,
+      transparent 10px,
+      rgba(255, 255, 255, 0.01) 10px,
+      rgba(255, 255, 255, 0.01) 11px
+    );
+  z-index: 3;
+  opacity: 0.5;
 }
 
-.hero-content {
+/* Dark Overlay */
+.hero-dark-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 4;
+}
+
+/* Content Wrapper */
+.hero-content-wrapper {
   position: relative;
-  z-index: 2;
-  text-align: center;
-  max-width: 900px;
-  padding: 2rem;
+  z-index: 10;
+  width: 100%;
+  padding: 4rem 0;
 }
 
-.hero-title {
-  font-size: 4rem;
-  font-weight: 700;
-  margin-bottom: 1rem;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-  animation: fadeInUp 0.8s ease forwards;
+.hero-text-content {
+  animation: heroFadeIn 1s ease forwards;
 }
 
-.hero-subtitle {
-  font-size: 1.5rem;
-  color: var(--secondary-color);
-  margin-bottom: 2.5rem;
-  animation: fadeInUp 0.8s ease 0.2s forwards;
-  opacity: 0;
-}
-
-.hero-cta {
-  animation: fadeInUp 0.8s ease 0.4s forwards;
-  opacity: 0;
-}
-
-@keyframes fadeInUp {
+@keyframes heroFadeIn {
   from {
     opacity: 0;
     transform: translateY(30px);
@@ -312,6 +334,137 @@ img {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+.hero-title {
+  font-size: 4rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: white;
+  text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.hero-subtitle {
+  font-size: 1.5rem;
+  color: rgba(255, 255, 255, 0.9);
+  margin-bottom: 2.5rem;
+  line-height: 1.6;
+  max-width: 600px;
+  text-shadow: 1px 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+.hero-cta {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* Architecture Sketch SVG */
+.hero-sketch-svg {
+  position: relative;
+  animation: sketchDraw 2s ease forwards;
+  animation-delay: 0.5s;
+  opacity: 0;
+}
+
+@keyframes sketchDraw {
+  from {
+    opacity: 0;
+    transform: translateX(50px) rotate(2deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) rotate(0deg);
+  }
+}
+
+.architecture-sketch {
+  width: 100%;
+  height: auto;
+  max-width: 400px;
+  color: rgba(255, 255, 255, 0.15);
+  filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.1));
+}
+
+.architecture-sketch path,
+.architecture-sketch rect,
+.architecture-sketch line {
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 1000;
+  animation: drawLine 3s ease forwards;
+}
+
+.architecture-sketch path:nth-child(1) { animation-delay: 0.5s; }
+.architecture-sketch path:nth-child(2) { animation-delay: 0.7s; }
+.architecture-sketch path:nth-child(3) { animation-delay: 0.9s; }
+.architecture-sketch rect { animation-delay: 1.5s; animation-duration: 1s; }
+.architecture-sketch line { animation-delay: 2s; animation-duration: 0.5s; }
+
+@keyframes drawLine {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Responsive */
+@media (max-width: 991px) {
+  .hero-architecture {
+    min-height: 60vh;
+  }
+
+  .hero-title {
+    font-size: 3rem;
+  }
+
+  .hero-subtitle {
+    font-size: 1.25rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-architecture {
+    min-height: 65vh;
+  }
+
+  .hero-title {
+    font-size: 2.5rem;
+  }
+
+  .hero-subtitle {
+    font-size: 1.1rem;
+  }
+
+  .hero-cta {
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .btn-primary-custom,
+  .btn-outline-custom {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+  }
+}
+
+/* Accessibility: Reduce motion */
+@media (prefers-reduced-motion: reduce) {
+  .hero-blueprint-overlay {
+    animation: none;
+  }
+  
+  .hero-text-content,
+  .hero-sketch-svg,
+  .architecture-sketch path,
+  .architecture-sketch rect,
+  .architecture-sketch line {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    stroke-dashoffset: 0;
   }
 }
 

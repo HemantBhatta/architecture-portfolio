@@ -9,33 +9,127 @@
 get_header();
 ?>
 
-<!-- Hero Section -->
-<section class="hero-section">
-    <div class="hero-blueprint-bg"></div>
-    <div class="hero-content">
-        <h1 class="hero-title">
-            <?php echo esc_html( get_theme_mod( 'hero_title', __( 'Architecture & Design Portfolio', 'architect-theme' ) ) ); ?>
-        </h1>
-        <p class="hero-subtitle">
-            <?php echo esc_html( get_theme_mod( 'hero_subtitle', __( 'Crafting spaces that inspire and innovate', 'architect-theme' ) ) ); ?>
-        </p>
-        <div class="hero-cta">
-            <?php
-            $cta1_text = get_theme_mod( 'cta_button_1_text', __( 'View Portfolio', 'architect-theme' ) );
-            $cta1_url  = get_theme_mod( 'cta_button_1_url', home_url( '/projects/' ) );
-            $cta2_text = get_theme_mod( 'cta_button_2_text', __( 'Download CV', 'architect-theme' ) );
-            $cta2_url  = get_theme_mod( 'cta_button_2_url' );
-            ?>
-            
-            <a href="<?php echo esc_url( $cta1_url ); ?>" class="btn-primary-custom">
-                <?php echo esc_html( $cta1_text ); ?>
-            </a>
-            
-            <?php if ( $cta2_url ) : ?>
-                <a href="<?php echo esc_url( $cta2_url ); ?>" class="btn-outline-custom" target="_blank">
-                    <?php echo esc_html( $cta2_text ); ?>
-                </a>
-            <?php endif; ?>
+<!-- Hero Section with Blueprint Aesthetic -->
+<section class="hero-section hero-architecture">
+    <?php
+    $hero_bg_id = get_theme_mod( 'hero_background_image' );
+    $hero_bg_url = $hero_bg_id ? wp_get_attachment_image_url( $hero_bg_id, 'full' ) : '';
+    $hero_bg_position = get_theme_mod( 'hero_bg_position', 'center' );
+    $hero_overlay_opacity = get_theme_mod( 'hero_overlay_opacity', '0.3' );
+    
+    $hero_style = '';
+    if ( $hero_bg_url ) {
+        $hero_style = sprintf(
+            'background-image: url(%s); background-position: %s center;',
+            esc_url( $hero_bg_url ),
+            esc_attr( $hero_bg_position )
+        );
+    }
+    ?>
+    
+    <div class="hero-background" style="<?php echo $hero_style; ?>"></div>
+    
+    <!-- Blueprint Grid Overlay -->
+    <div class="hero-blueprint-overlay"></div>
+    
+    <!-- Sketch Overlay -->
+    <div class="hero-sketch-overlay"></div>
+    
+    <!-- Dark Overlay -->
+    <div class="hero-dark-overlay" style="opacity: <?php echo esc_attr( $hero_overlay_opacity ); ?>;"></div>
+    
+    <div class="hero-content-wrapper">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-7">
+                    <div class="hero-text-content">
+                        <h1 class="hero-title">
+                            <?php echo esc_html( get_theme_mod( 'hero_title', __( 'Architecture & Design Portfolio', 'architect-theme' ) ) ); ?>
+                        </h1>
+                        <p class="hero-subtitle">
+                            <?php echo esc_html( get_theme_mod( 'hero_subtitle', __( 'Crafting spaces that inspire and innovate', 'architect-theme' ) ) ); ?>
+                        </p>
+                        <div class="hero-cta">
+                            <?php
+                            $cta1_text = get_theme_mod( 'cta_button_1_text', __( 'View Portfolio', 'architect-theme' ) );
+                            $cta1_url  = get_theme_mod( 'cta_button_1_url', home_url( '/projects/' ) );
+                            $cta2_text = get_theme_mod( 'cta_button_2_text', __( 'Download CV', 'architect-theme' ) );
+                            $cta2_url  = get_theme_mod( 'cta_button_2_url' );
+                            ?>
+                            
+                            <a href="<?php echo esc_url( $cta1_url ); ?>" class="btn-primary-custom">
+                                <?php echo esc_html( $cta1_text ); ?>
+                            </a>
+                            
+                            <?php if ( $cta2_url ) : ?>
+                                <a href="<?php echo esc_url( $cta2_url ); ?>" class="btn-outline-custom" target="_blank">
+                                    <?php echo esc_html( $cta2_text ); ?>
+                                </a>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-5 d-none d-lg-block">
+                    <div class="hero-sketch-svg">
+                        <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" class="architecture-sketch">
+                            <defs>
+                                <filter id="sketch-filter">
+                                    <feTurbulence type="turbulence" baseFrequency="0.05" numOctaves="2" result="turbulence"/>
+                                    <feDisplacementMap in2="turbulence" in="SourceGraphic" scale="2" xChannelSelector="R" yChannelSelector="G"/>
+                                </filter>
+                            </defs>
+                            
+                            <!-- Building outline -->
+                            <path d="M 80 350 L 80 100 L 150 80 L 150 350 Z" 
+                                  fill="none" 
+                                  stroke="currentColor" 
+                                  stroke-width="2" 
+                                  stroke-dasharray="5,3"
+                                  filter="url(#sketch-filter)"/>
+                            
+                            <path d="M 150 350 L 150 120 L 220 100 L 220 350 Z" 
+                                  fill="none" 
+                                  stroke="currentColor" 
+                                  stroke-width="2" 
+                                  stroke-dasharray="5,3"
+                                  filter="url(#sketch-filter)"/>
+                            
+                            <path d="M 220 350 L 220 150 L 320 130 L 320 350 Z" 
+                                  fill="none" 
+                                  stroke="currentColor" 
+                                  stroke-width="2.5" 
+                                  stroke-dasharray="5,3"
+                                  filter="url(#sketch-filter)"/>
+                            
+                            <!-- Windows -->
+                            <rect x="90" y="120" width="20" height="25" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.6"/>
+                            <rect x="120" y="120" width="20" height="25" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.6"/>
+                            <rect x="90" y="160" width="20" height="25" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.6"/>
+                            <rect x="120" y="160" width="20" height="25" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.6"/>
+                            
+                            <rect x="160" y="140" width="20" height="25" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.6"/>
+                            <rect x="190" y="140" width="20" height="25" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.6"/>
+                            <rect x="160" y="180" width="20" height="25" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.6"/>
+                            <rect x="190" y="180" width="20" height="25" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.6"/>
+                            
+                            <rect x="240" y="170" width="30" height="35" fill="none" stroke="currentColor" stroke-width="2" opacity="0.7"/>
+                            <rect x="280" y="170" width="30" height="35" fill="none" stroke="currentColor" stroke-width="2" opacity="0.7"/>
+                            <rect x="240" y="220" width="30" height="35" fill="none" stroke="currentColor" stroke-width="2" opacity="0.7"/>
+                            <rect x="280" y="220" width="30" height="35" fill="none" stroke="currentColor" stroke-width="2" opacity="0.7"/>
+                            
+                            <!-- Detail lines -->
+                            <line x1="80" y1="200" x2="150" y2="200" stroke="currentColor" stroke-width="1" opacity="0.4" stroke-dasharray="3,2"/>
+                            <line x1="80" y1="250" x2="150" y2="250" stroke="currentColor" stroke-width="1" opacity="0.4" stroke-dasharray="3,2"/>
+                            <line x1="150" y1="220" x2="220" y2="220" stroke="currentColor" stroke-width="1" opacity="0.4" stroke-dasharray="3,2"/>
+                            <line x1="150" y1="280" x2="220" y2="280" stroke="currentColor" stroke-width="1" opacity="0.4" stroke-dasharray="3,2"/>
+                            
+                            <!-- Ground line -->
+                            <line x1="50" y1="350" x2="350" y2="350" stroke="currentColor" stroke-width="2" opacity="0.8"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </section>

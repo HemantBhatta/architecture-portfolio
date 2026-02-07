@@ -637,6 +637,60 @@ function architect_customize_register( $wp_customize ) {
         'type'    => 'url',
     ) );
 
+    // Hero Background Section
+    $wp_customize->add_section( 'architect_hero_background_section', array(
+        'title'    => __( 'Hero Background', 'architect-theme' ),
+        'priority' => 31,
+    ) );
+
+    // Hero Background Image
+    $wp_customize->add_setting( 'hero_background_image', array(
+        'default'           => '',
+        'sanitize_callback' => 'absint',
+    ) );
+
+    $wp_customize->add_control( new WP_Customize_Media_Control( $wp_customize, 'hero_background_image', array(
+        'label'       => __( 'Hero Background Image', 'architect-theme' ),
+        'description' => __( 'Upload a background image for the hero section', 'architect-theme' ),
+        'section'     => 'architect_hero_background_section',
+        'mime_type'   => 'image',
+    ) ) );
+
+    // Background Position
+    $wp_customize->add_setting( 'hero_bg_position', array(
+        'default'           => 'center',
+        'sanitize_callback' => 'sanitize_text_field',
+    ) );
+
+    $wp_customize->add_control( 'hero_bg_position', array(
+        'label'   => __( 'Background Position', 'architect-theme' ),
+        'section' => 'architect_hero_background_section',
+        'type'    => 'select',
+        'choices' => array(
+            'left'   => __( 'Left', 'architect-theme' ),
+            'center' => __( 'Center', 'architect-theme' ),
+            'right'  => __( 'Right', 'architect-theme' ),
+        ),
+    ) );
+
+    // Overlay Opacity
+    $wp_customize->add_setting( 'hero_overlay_opacity', array(
+        'default'           => '0.3',
+        'sanitize_callback' => 'architect_sanitize_opacity',
+    ) );
+
+    $wp_customize->add_control( 'hero_overlay_opacity', array(
+        'label'       => __( 'Overlay Opacity', 'architect-theme' ),
+        'description' => __( '0 = transparent, 1 = solid', 'architect-theme' ),
+        'section'     => 'architect_hero_background_section',
+        'type'        => 'number',
+        'input_attrs' => array(
+            'min'  => '0',
+            'max'  => '1',
+            'step' => '0.1',
+        ),
+    ) );
+
     // Header CTA Section
     $wp_customize->add_section( 'architect_header_cta_section', array(
         'title'    => __( 'Header CTA', 'architect-theme' ),
@@ -866,4 +920,12 @@ function architect_footer_fallback_menu() {
         'depth'    => 1,
     ) );
     echo '</ul>';
+}
+
+/**
+ * Sanitize opacity value
+ */
+function architect_sanitize_opacity( $value ) {
+    $value = floatval( $value );
+    return ( $value >= 0 && $value <= 1 ) ? $value : 0.3;
 }
