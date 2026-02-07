@@ -128,6 +128,93 @@ function architect_register_project_post_type() {
 add_action( 'init', 'architect_register_project_post_type', 0 );
 
 /**
+ * Register Custom Post Type: Gallery Items
+ */
+function architect_register_gallery_item_post_type() {
+    $labels = array(
+        'name'                  => _x( 'Gallery Items', 'Post Type General Name', 'architect-theme' ),
+        'singular_name'         => _x( 'Gallery Item', 'Post Type Singular Name', 'architect-theme' ),
+        'menu_name'             => __( 'Gallery', 'architect-theme' ),
+        'name_admin_bar'        => __( 'Gallery Item', 'architect-theme' ),
+        'archives'              => __( 'Gallery Archives', 'architect-theme' ),
+        'all_items'             => __( 'All Gallery Items', 'architect-theme' ),
+        'add_new_item'          => __( 'Add New Gallery Item', 'architect-theme' ),
+        'add_new'               => __( 'Add New', 'architect-theme' ),
+        'new_item'              => __( 'New Gallery Item', 'architect-theme' ),
+        'edit_item'             => __( 'Edit Gallery Item', 'architect-theme' ),
+        'update_item'           => __( 'Update Gallery Item', 'architect-theme' ),
+        'view_item'             => __( 'View Gallery Item', 'architect-theme' ),
+        'search_items'          => __( 'Search Gallery', 'architect-theme' ),
+        'not_found'             => __( 'Not found', 'architect-theme' ),
+        'not_found_in_trash'    => __( 'Not found in Trash', 'architect-theme' ),
+        'featured_image'        => __( 'Gallery Image', 'architect-theme' ),
+        'set_featured_image'    => __( 'Set gallery image', 'architect-theme' ),
+        'remove_featured_image' => __( 'Remove gallery image', 'architect-theme' ),
+        'use_featured_image'    => __( 'Use as gallery image', 'architect-theme' ),
+    );
+
+    $args = array(
+        'label'                 => __( 'Gallery Item', 'architect-theme' ),
+        'description'           => __( 'Image Gallery Items for Homepage', 'architect-theme' ),
+        'labels'                => $labels,
+        'supports'              => array( 'title', 'thumbnail' ),
+        'taxonomies'            => array( 'gallery_category' ),
+        'hierarchical'          => false,
+        'public'                => false,
+        'show_ui'               => true,
+        'show_in_menu'          => true,
+        'menu_position'         => 6,
+        'menu_icon'             => 'dashicons-format-gallery',
+        'show_in_admin_bar'     => true,
+        'show_in_nav_menus'     => false,
+        'can_export'            => true,
+        'has_archive'           => false,
+        'exclude_from_search'   => true,
+        'publicly_queryable'    => false,
+        'capability_type'       => 'post',
+        'show_in_rest'          => false,
+    );
+
+    register_post_type( 'gallery_item', $args );
+}
+add_action( 'init', 'architect_register_gallery_item_post_type', 0 );
+
+/**
+ * Register Custom Taxonomy: Gallery Category
+ */
+function architect_register_gallery_category_taxonomy() {
+    $labels = array(
+        'name'                       => _x( 'Gallery Categories', 'Taxonomy General Name', 'architect-theme' ),
+        'singular_name'              => _x( 'Gallery Category', 'Taxonomy Singular Name', 'architect-theme' ),
+        'menu_name'                  => __( 'Categories', 'architect-theme' ),
+        'all_items'                  => __( 'All Categories', 'architect-theme' ),
+        'new_item_name'              => __( 'New Category Name', 'architect-theme' ),
+        'add_new_item'               => __( 'Add New Category', 'architect-theme' ),
+        'edit_item'                  => __( 'Edit Category', 'architect-theme' ),
+        'update_item'                => __( 'Update Category', 'architect-theme' ),
+        'separate_items_with_commas' => __( 'Separate categories with commas', 'architect-theme' ),
+        'search_items'               => __( 'Search Categories', 'architect-theme' ),
+        'add_or_remove_items'        => __( 'Add or remove categories', 'architect-theme' ),
+        'choose_from_most_used'      => __( 'Choose from most used', 'architect-theme' ),
+    );
+
+    $args = array(
+        'labels'                     => $labels,
+        'hierarchical'               => true,
+        'public'                     => false,
+        'show_ui'                    => true,
+        'show_admin_column'          => true,
+        'show_in_nav_menus'          => false,
+        'show_tagcloud'              => false,
+        'rewrite'                    => false,
+        'show_in_rest'               => false,
+    );
+
+    register_taxonomy( 'gallery_category', array( 'gallery_item' ), $args );
+}
+add_action( 'init', 'architect_register_gallery_category_taxonomy', 0 );
+
+/**
  * Register Custom Taxonomy: Project Category
  */
 function architect_register_project_category_taxonomy() {
@@ -362,6 +449,17 @@ function architect_enqueue_scripts() {
         ARCHITECT_THEME_VERSION, 
         true 
     );
+
+    // Enqueue home gallery script (front page only)
+    if ( is_front_page() ) {
+        wp_enqueue_script( 
+            'architect-home-gallery', 
+            get_template_directory_uri() . '/js/home-gallery.js', 
+            array(), 
+            ARCHITECT_THEME_VERSION, 
+            true 
+        );
+    }
 
     // Localize script for AJAX
     wp_localize_script( 'architect-theme-script', 'architectTheme', array(

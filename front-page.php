@@ -180,6 +180,108 @@ if ( $profile_photo || $profile_name || $profile_bio || $profile_academics ) :
 </section>
 <?php endif; ?>
 
+<!-- Visual Gallery Section -->
+<section class="home-gallery-section section-spacing">
+    <div class="container">
+        <h2 class="section-title"><?php esc_html_e( 'Design Explorations', 'architect-theme' ); ?></h2>
+        
+        <?php
+        // Get gallery categories
+        $gallery_categories = get_terms( array(
+            'taxonomy'   => 'gallery_category',
+            'hide_empty' => true,
+        ) );
+        
+        if ( ! empty( $gallery_categories ) && ! is_wp_error( $gallery_categories ) ) :
+        ?>
+            <!-- Underline-Style Tabs -->
+            <div class="gallery-tabs-wrapper mb-5">
+                <ul class="gallery-tabs" role="tablist">
+                    <li role="presentation">
+                        <button type="button" 
+                                class="gallery-tab active" 
+                                data-category="all"
+                                role="tab"
+                                aria-selected="true">
+                            <?php esc_html_e( 'All', 'architect-theme' ); ?>
+                        </button>
+                    </li>
+                    <?php foreach ( $gallery_categories as $category ) : ?>
+                        <li role="presentation">
+                            <button type="button" 
+                                    class="gallery-tab" 
+                                    data-category="<?php echo esc_attr( $category->slug ); ?>"
+                                    role="tab"
+                                    aria-selected="false">
+                                <?php echo esc_html( $category->name ); ?>
+                            </button>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            </div>
+        <?php endif; ?>
+        
+        <!-- Gallery Grid -->
+        <div class="row g-3" id="home-gallery-grid">
+            <?php
+            $gallery_args = array(
+                'post_type'      => 'gallery_item',
+                'posts_per_page' => 12,
+                'post_status'    => 'publish',
+                'orderby'        => 'date',
+                'order'          => 'DESC',
+            );
+            
+            $gallery_query = new WP_Query( $gallery_args );
+            
+            if ( $gallery_query->have_posts() ) :
+                while ( $gallery_query->have_posts() ) :
+                    $gallery_query->the_post();
+                    
+                    // Get categories for data attribute
+                    $item_categories = get_the_terms( get_the_ID(), 'gallery_category' );
+                    $cat_slugs = array();
+                    if ( $item_categories && ! is_wp_error( $item_categories ) ) {
+                        foreach ( $item_categories as $cat ) {
+                            $cat_slugs[] = $cat->slug;
+                        }
+                    }
+                    $cat_data = ! empty( $cat_slugs ) ? implode( ' ', $cat_slugs ) : 'all';
+            ?>
+                    <div class="col-6 col-md-4 col-lg-3 gallery-item" data-categories="<?php echo esc_attr( $cat_data ); ?>">
+                        <div class="gallery-item-inner">
+                            <?php if ( has_post_thumbnail() ) : ?>
+                                <a href="<?php echo esc_url( get_the_post_thumbnail_url( get_the_ID(), 'full' ) ); ?>" 
+                                   class="gallery-item-link"
+                                   data-lightbox="home-gallery"
+                                   data-title="<?php echo esc_attr( get_the_title() ); ?>">
+                                    <?php the_post_thumbnail( 'medium', array(
+                                        'class'   => 'gallery-item-image',
+                                        'loading' => 'lazy',
+                                        'alt'     => get_the_title(),
+                                    ) ); ?>
+                                    <?php if ( get_the_title() ) : ?>
+                                        <div class="gallery-item-overlay">
+                                            <span class="gallery-item-title"><?php the_title(); ?></span>
+                                        </div>
+                                    <?php endif; ?>
+                                </a>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+            <?php
+                endwhile;
+                wp_reset_postdata();
+            else :
+            ?>
+                <div class="col-12">
+                    <p class="text-center text-muted"><?php esc_html_e( 'No gallery items yet.', 'architect-theme' ); ?></p>
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+</section>
+
 <?php
 // Display page content if any
 while ( have_posts() ) :

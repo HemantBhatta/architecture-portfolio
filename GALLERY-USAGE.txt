@@ -1,0 +1,111 @@
+# Gallery System - Quick Usage Guide
+
+## 🎯 How to Add Gallery Images
+
+### Step 1: Create Categories (One-time setup)
+```
+WordPress Admin → Gallery → Categories
+Add these categories:
+  - Interior Design
+  - Building Design
+  - Urban Design
+  - Research / Thesis
+```
+
+### Step 2: Add Gallery Items
+```
+WordPress Admin → Gallery → Add New
+
+Title: (Optional) "Living Room View" - shows on hover
+Featured Image: Click "Set gallery image" → Upload your image
+Categories: Check one or more categories (e.g., Interior Design)
+Publish
+```
+
+### Step 3: View Homepage
+The gallery appears below the Projects section with:
+- Underline-style tabs (different from Projects' pill buttons)
+- 12 images in a responsive grid
+- Click any image to open lightbox
+- Filter by category with smooth animations
+
+---
+
+## ✅ What Was Implemented
+
+### Files Modified:
+1. ✅ `functions.php` - CPT + taxonomy + script enqueue
+2. ✅ `front-page.php` - Gallery section markup
+3. ✅ **NEW** `js/home-gallery.js` - Vanilla JS filtering + lightbox
+4. ✅ `style.css` - Underline tabs + gallery grid styles
+
+### Features:
+- ✅ Independent CPT `gallery_item` (separate from projects)
+- ✅ Taxonomy `gallery_category`
+- ✅ Underline-style tabs (visually different from Projects)
+- ✅ Vanilla JS filtering (no jQuery)
+- ✅ Built-in lightbox with keyboard navigation
+- ✅ Smooth fade animations
+- ✅ 100% plugin-free
+- ✅ Responsive grid (4 cols desktop, 2 mobile)
+
+---
+
+## 🧪 Testing
+
+### Functional:
+- [ ] Tabs switch active state correctly
+- [ ] Images filter by category
+- [ ] "All" shows all images
+- [ ] Lightbox opens on click
+- [ ] Lightbox prev/next buttons work
+- [ ] Keyboard navigation (arrows, ESC) works
+
+### Responsive:
+- [ ] Desktop: 4 columns
+- [ ] Tablet: 3 columns
+- [ ] Mobile: 2 columns
+- [ ] Tabs wrap properly
+
+---
+
+## 🎨 Visual Differences from Projects Section
+
+| Feature | Projects Section | Gallery Section |
+|---------|------------------|-----------------|
+| Tabs Style | Pill buttons (rounded) | Underline tabs (editorial) |
+| Active State | Filled background | Bold + underline animation |
+| Hover | Scale + shadow | Underline reveal |
+| Grid | 3 cols (large cards) | 4 cols (square grid) |
+| Content | Title + excerpt | Image only (title on hover) |
+
+---
+
+## 🔧 Customization
+
+### Change Section Title:
+```php
+// front-page.php line ~150
+'Design Explorations'
+→ Change to: 'Visual Gallery' or 'Image Boards'
+```
+
+### Show More/Less Images:
+```php
+// front-page.php
+'posts_per_page' => 12,
+→ Change to: 16 or 8
+```
+
+### Adjust Tab Style:
+```css
+/* style.css - .gallery-tab */
+text-transform: uppercase;  /* Remove for sentence case */
+letter-spacing: 0.05em;     /* Adjust spacing */
+```
+
+---
+
+## ✅ Complete!
+
+The gallery system is production-ready and independent from your existing Projects system.
