@@ -45,82 +45,140 @@ get_header();
     <div class="container">
         <h2 class="section-title"><?php esc_html_e( 'Featured Projects', 'architect-theme' ); ?></h2>
         
-        <!-- Category Tabs -->
-        <div class="category-tabs">
+        <!-- Modern Button-Style Filter -->
+        <div class="project-filter-buttons mb-5">
             <?php
             $categories = get_terms( array(
                 'taxonomy'   => 'project_category',
                 'hide_empty' => true,
             ) );
-            
-            if ( ! empty( $categories ) && ! is_wp_error( $categories ) ) :
             ?>
-                <ul class="nav nav-tabs" role="tablist">
-                    <li class="nav-item" role="presentation">
-                        <a href="<?php echo esc_url( get_post_type_archive_link( 'project' ) ); ?>" 
-                           class="nav-link active" 
-                           data-category="all" 
-                           role="tab"
-                           aria-selected="true">
-                            <?php esc_html_e( 'All', 'architect-theme' ); ?>
-                        </a>
-                    </li>
+            
+            <div class="d-flex flex-wrap justify-content-center gap-2 gap-md-3" role="group" aria-label="<?php esc_attr_e( 'Filter projects by category', 'architect-theme' ); ?>">
+                <!-- All Button -->
+                <a href="<?php echo esc_url( get_post_type_archive_link( 'project' ) ); ?>" 
+                   class="filter-btn active" 
+                   data-category="all"
+                   role="button"
+                   aria-pressed="true">
+                    <span class="filter-btn-text"><?php esc_html_e( 'All', 'architect-theme' ); ?></span>
+                </a>
+                
+                <?php if ( ! empty( $categories ) && ! is_wp_error( $categories ) ) : ?>
                     <?php foreach ( $categories as $category ) : ?>
-                        <li class="nav-item" role="presentation">
-                            <a href="<?php echo esc_url( get_term_link( $category ) ); ?>" 
-                               class="nav-link" 
-                               data-category="<?php echo esc_attr( $category->slug ); ?>"
-                               role="tab"
-                               aria-selected="false">
-                                <?php echo esc_html( $category->name ); ?>
-                            </a>
-                        </li>
+                        <a href="<?php echo esc_url( get_term_link( $category ) ); ?>" 
+                           class="filter-btn" 
+                           data-category="<?php echo esc_attr( $category->slug ); ?>"
+                           role="button"
+                           aria-pressed="false">
+                            <span class="filter-btn-text"><?php echo esc_html( $category->name ); ?></span>
+                        </a>
                     <?php endforeach; ?>
-                </ul>
-            <?php endif; ?>
+                <?php endif; ?>
+            </div>
         </div>
         
         <!-- Loading Indicator -->
-        <div class="projects-loading">
+        <div class="projects-loading text-center py-4" style="display: none;">
             <div class="spinner-border text-primary" role="status">
                 <span class="visually-hidden"><?php esc_html_e( 'Loading...', 'architect-theme' ); ?></span>
             </div>
         </div>
         
-        <!-- Projects Grid -->
-        <div class="row" id="projects-grid">
+        <!-- Projects Gallery Grid -->
+        <div class="row g-4" id="projects-gallery-grid">
             <?php
             $args = array(
                 'post_type'      => 'project',
                 'posts_per_page' => 6,
                 'post_status'    => 'publish',
             );
-
-            $projects_query = new WP_Query( $args );
-
-            if ( $projects_query->have_posts() ) :
-                while ( $projects_query->have_posts() ) :
-                    $projects_query->the_post();
-                    get_template_part( 'template-parts/content', 'project-card' );
-                endwhile;
-                wp_reset_postdata();
-            else :
+            
+            set_query_var( 'args', $args );
+            get_template_part( 'template-parts/project', 'grid' );
             ?>
-                <div class="col-12">
-                    <p class="text-center"><?php esc_html_e( 'No projects found. Start adding projects from the WordPress admin.', 'architect-theme' ); ?></p>
-                </div>
-            <?php endif; ?>
         </div>
         
-        <?php if ( $projects_query->found_posts > 6 ) : ?>
-            <div class="text-center mt-5">
-                <a href="<?php echo esc_url( get_post_type_archive_link( 'project' ) ); ?>" class="btn-primary-custom">
-                    <?php esc_html_e( 'View All Projects', 'architect-theme' ); ?>
-                </a>
-            </div>
-        <?php endif; ?>
+        <div class="text-center mt-5">
+            <a href="<?php echo esc_url( get_post_type_archive_link( 'project' ) ); ?>" class="btn-primary-custom">
+                <?php esc_html_e( 'View All Projects', 'architect-theme' ); ?>
+            </a>
+        </div>
     </div>
 </section>
+
+<!-- Profile + Academics Section -->
+<?php
+$profile_photo     = get_theme_mod( 'profile_photo' );
+$profile_name      = get_theme_mod( 'profile_name' );
+$profile_bio       = get_theme_mod( 'profile_bio' );
+$profile_academics = get_theme_mod( 'profile_academics' );
+
+if ( $profile_photo || $profile_name || $profile_bio || $profile_academics ) :
+?>
+<section class="profile-section section-spacing bg-light">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <!-- Left: Profile Photo -->
+            <div class="col-lg-4">
+                <div class="profile-photo-wrapper">
+                    <?php if ( $profile_photo ) : ?>
+                        <?php echo wp_get_attachment_image( $profile_photo, 'medium_large', false, array(
+                            'class' => 'profile-photo img-fluid rounded',
+                            'alt'   => esc_attr( $profile_name ? $profile_name : get_bloginfo( 'name' ) ),
+                        ) ); ?>
+                    <?php endif; ?>
+                </div>
+            </div>
+            
+            <!-- Right: Profile Info + Academics -->
+            <div class="col-lg-8">
+                <div class="profile-content">
+                    <?php if ( $profile_name ) : ?>
+                        <h2 class="profile-name mb-3"><?php echo esc_html( $profile_name ); ?></h2>
+                    <?php endif; ?>
+                    
+                    <?php if ( $profile_bio ) : ?>
+                        <div class="profile-bio lead mb-4">
+                            <?php echo wpautop( wp_kses_post( $profile_bio ) ); ?>
+                        </div>
+                    <?php endif; ?>
+                    
+                    <?php if ( $profile_academics ) : ?>
+                        <div class="profile-academics mb-4">
+                            <h3 class="h5 text-uppercase letter-spacing-wide mb-3"><?php esc_html_e( 'Academic Highlights', 'architect-theme' ); ?></h3>
+                            <div class="academics-content">
+                                <?php echo wpautop( wp_kses_post( $profile_academics ) ); ?>
+                            </div>
+                        </div>
+                    <?php endif; ?>
+                    
+                    <!-- CTA Buttons -->
+                    <div class="profile-cta d-flex flex-wrap gap-3">
+                        <?php
+                        $about_page = get_page_by_path( 'about' );
+                        if ( $about_page ) :
+                        ?>
+                            <a href="<?php echo esc_url( get_permalink( $about_page ) ); ?>" class="btn-primary-custom">
+                                <?php esc_html_e( 'About Me', 'architect-theme' ); ?>
+                            </a>
+                        <?php endif; ?>
+                        
+                        <?php
+                        $contact_page = get_page_by_path( 'contact' );
+                        if ( $contact_page ) :
+                        ?>
+                            <a href="<?php echo esc_url( get_permalink( $contact_page ) ); ?>" class="btn-outline-custom">
+                                <?php esc_html_e( 'Contact', 'architect-theme' ); ?>
+                            </a>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<?php endif; ?>
 
 <?php
 // Display page content if any

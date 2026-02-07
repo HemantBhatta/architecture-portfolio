@@ -45,72 +45,100 @@
     }
 
     /**
-     * Project Category Tab Filtering with AJAX
+     * Project Category Button Filtering with Vanilla JS + AJAX
      */
     function initProjectFiltering() {
-        const tabLinks = $('.category-tabs .nav-link');
-        const projectsGrid = $('#projects-grid');
-        const loadingIndicator = $('.projects-loading');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const projectsGrid = document.getElementById('projects-gallery-grid');
+        const loadingIndicator = document.querySelector('.projects-loading');
 
-        if (tabLinks.length === 0 || projectsGrid.length === 0) {
+        if (filterButtons.length === 0 || !projectsGrid) {
             return;
         }
 
-        tabLinks.on('click', function(e) {
-            e.preventDefault();
+        filterButtons.forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
 
-            const clickedTab = $(this);
-            const category = clickedTab.data('category');
+                const category = this.getAttribute('data-category');
+                const url = this.getAttribute('href');
 
-            // Update active state
-            tabLinks.removeClass('active').attr('aria-selected', 'false');
-            clickedTab.addClass('active').attr('aria-selected', 'true');
+                // Update active state
+                filterButtons.forEach(btn => {
+                    btn.classList.remove('active');
+                    btn.setAttribute('aria-pressed', 'false');
+                });
+                this.classList.add('active');
+                this.setAttribute('aria-pressed', 'true');
 
-            // Show loading indicator
-            loadingIndicator.addClass('active');
-            projectsGrid.css('opacity', '0.5');
+                // Show loading indicator
+                if (loadingIndicator) {
+                    loadingIndicator.style.display = 'block';
+                }
+                projectsGrid.style.opacity = '0.5';
+                projectsGrid.style.pointerEvents = 'none';
 
-            // AJAX request
-            $.ajax({
-                url: architectTheme.ajaxurl,
-                type: 'POST',
-                data: {
-                    action: 'filter_projects',
-                    category: category,
-                    nonce: architectTheme.nonce
-                },
-                success: function(response) {
-                    if (response.success) {
-                        projectsGrid.html(response.data);
-                        projectsGrid.css('opacity', '1');
+                // Vanilla JS Fetch API for AJAX
+                const formData = new FormData();
+                formData.append('action', 'filter_projects_gallery');
+                formData.append('category', category);
+                formData.append('nonce', architectTheme.nonce);
+
+                fetch(architectTheme.ajaxurl, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Fade out, replace content, fade in
+                        projectsGrid.style.opacity = '0';
                         
-                        // Trigger animation for new cards
-                        projectsGrid.find('.project-card').each(function(index) {
-                            $(this).css({
-                                'opacity': '0',
-                                'transform': 'translateY(20px)'
-                            }).delay(index * 100).animate({
-                                'opacity': '1'
-                            }, 400, function() {
-                                $(this).css('transform', 'translateY(0)');
+                        setTimeout(() => {
+                            projectsGrid.innerHTML = data.data.html;
+                            projectsGrid.style.opacity = '1';
+                            projectsGrid.style.pointerEvents = 'auto';
+                            
+                            // Stagger animation for items
+                            const items = projectsGrid.querySelectorAll('.project-gallery-item');
+                            items.forEach((item, index) => {
+                                item.style.opacity = '0';
+                                item.style.transform = 'translateY(20px)';
+                                
+                                setTimeout(() => {
+                                    item.style.transition = 'opacity 0.4s ease, transform 0.4s ease';
+                                    item.style.opacity = '1';
+                                    item.style.transform = 'translateY(0)';
+                                }, index * 50);
                             });
-                        });
+                        }, 300);
                     }
-                },
-                error: function() {
-                    alert('Error loading projects. Please try again.');
-                    projectsGrid.css('opacity', '1');
-                },
-                complete: function() {
-                    loadingIndicator.removeClass('active');
+                })
+                .catch(error => {
+                    console.error('Filter error:', error);
+                    projectsGrid.style.opacity = '1';
+                    projectsGrid.style.pointerEvents = 'auto';
+                })
+                .finally(() => {
+                    if (loadingIndicator) {
+                        loadingIndicator.style.display = 'none';
+                    }
+                });
+
+                // Update URL without page reload
+                if (history.pushState) {
+                    history.pushState(null, null, url);
                 }
             });
 
-            // Update URL without page reload (optional, for better UX)
-            const url = clickedTab.attr('href');
-            if (history.pushState) {
-                history.pushState(null, null, url);
-            }
+            // Keyboard support
+            button.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    this.click();
+                }
+            });
         });
     }
 

@@ -538,6 +538,93 @@ function architect_customize_register( $wp_customize ) {
         'section' => 'architect_social_section',
         'type'    => 'url',
     ) );
+
+    // Header CTA Section
+    $wp_customize->add_section( 'architect_header_cta_section', array(
+        'title'    => __( 'Header CTA', 'architect-theme' ),
+        'priority' => 35,
+    ) );
+
+    // Header CV Button Text
+    $wp_customize->add_setting( 'header_cv_text', array(
+        'default'           => __( 'CV', 'architect-theme' ),
+        'sanitize_callback' => 'sanitize_text_field',
+    ) );
+
+    $wp_customize->add_control( 'header_cv_text', array(
+        'label'   => __( 'CV Button Text', 'architect-theme' ),
+        'section' => 'architect_header_cta_section',
+        'type'    => 'text',
+    ) );
+
+    // Header CV URL
+    $wp_customize->add_setting( 'header_cv_url', array(
+        'default'           => '',
+        'sanitize_callback' => 'esc_url_raw',
+    ) );
+
+    $wp_customize->add_control( 'header_cv_url', array(
+        'label'       => __( 'CV URL', 'architect-theme' ),
+        'description' => __( 'Upload CV to Media Library and paste URL here. Leave empty to hide button.', 'architect-theme' ),
+        'section'     => 'architect_header_cta_section',
+        'type'        => 'url',
+    ) );
+
+    // Profile Section
+    $wp_customize->add_section( 'architect_profile_section', array(
+        'title'    => __( 'Profile Section', 'architect-theme' ),
+        'priority' => 45,
+    ) );
+
+    // Profile Photo
+    $wp_customize->add_setting( 'profile_photo', array(
+        'default'           => '',
+        'sanitize_callback' => 'absint',
+    ) );
+
+    $wp_customize->add_control( new WP_Customize_Media_Control( $wp_customize, 'profile_photo', array(
+        'label'       => __( 'Profile Photo', 'architect-theme' ),
+        'description' => __( 'Upload a professional photo (recommended: 600x600px)', 'architect-theme' ),
+        'section'     => 'architect_profile_section',
+        'mime_type'   => 'image',
+    ) ) );
+
+    // Profile Name
+    $wp_customize->add_setting( 'profile_name', array(
+        'default'           => '',
+        'sanitize_callback' => 'sanitize_text_field',
+    ) );
+
+    $wp_customize->add_control( 'profile_name', array(
+        'label'   => __( 'Name', 'architect-theme' ),
+        'section' => 'architect_profile_section',
+        'type'    => 'text',
+    ) );
+
+    // Profile Bio
+    $wp_customize->add_setting( 'profile_bio', array(
+        'default'           => '',
+        'sanitize_callback' => 'wp_kses_post',
+    ) );
+
+    $wp_customize->add_control( 'profile_bio', array(
+        'label'   => __( 'Short Bio', 'architect-theme' ),
+        'section' => 'architect_profile_section',
+        'type'    => 'textarea',
+    ) );
+
+    // Academic Highlights
+    $wp_customize->add_setting( 'profile_academics', array(
+        'default'           => '',
+        'sanitize_callback' => 'wp_kses_post',
+    ) );
+
+    $wp_customize->add_control( 'profile_academics', array(
+        'label'       => __( 'Academic Highlights', 'architect-theme' ),
+        'description' => __( 'Education, awards, thesis. Separate items with line breaks.', 'architect-theme' ),
+        'section'     => 'architect_profile_section',
+        'type'        => 'textarea',
+    ) );
 }
 add_action( 'customize_register', 'architect_customize_register' );
 
@@ -585,6 +672,35 @@ function architect_filter_projects() {
 }
 add_action( 'wp_ajax_filter_projects', 'architect_filter_projects' );
 add_action( 'wp_ajax_nopriv_filter_projects', 'architect_filter_projects' );
+
+/**
+ * AJAX Handler for Gallery-Style Project Filtering
+ */
+function architect_filter_projects_gallery() {
+    check_ajax_referer( 'architect_filter_nonce', 'nonce' );
+
+    $category = isset( $_POST['category'] ) ? sanitize_text_field( $_POST['category'] ) : 'all';
+
+    // Set up query args
+    $query_args = array(
+        'post_type'      => 'project',
+        'posts_per_page' => -1,
+        'post_status'    => 'publish',
+        'category'       => $category,
+    );
+
+    ob_start();
+    
+    // Use template part with args
+    set_query_var( 'args', $query_args );
+    get_template_part( 'template-parts/project', 'grid' );
+    
+    $output = ob_get_clean();
+
+    wp_send_json_success( array( 'html' => $output ) );
+}
+add_action( 'wp_ajax_filter_projects_gallery', 'architect_filter_projects_gallery' );
+add_action( 'wp_ajax_nopriv_filter_projects_gallery', 'architect_filter_projects_gallery' );
 
 /**
  * Custom Excerpt Length
