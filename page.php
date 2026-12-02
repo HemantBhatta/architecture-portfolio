@@ -17,30 +17,24 @@ get_header();
 <section class="page-content">
     <div class="container">
         <div class="row">
-            <div class="col-lg-10 mx-auto">
+            <div class="col-lg-8 mx-auto">
                 <?php
                 while ( have_posts() ) :
                     the_post();
-                ?>
+                    ?>
                     <article id="post-<?php the_ID(); ?>" <?php post_class(); ?>>
                         <?php
                         the_content();
-
                         wp_link_pages( array(
                             'before' => '<div class="page-links">' . esc_html__( 'Pages:', 'architect-theme' ),
                             'after'  => '</div>',
                         ) );
                         ?>
                     </article>
-
                     <?php
-                    // If comments are open or we have at least one comment, load up the comment template.
                     if ( comments_open() || get_comments_number() ) :
                         comments_template();
                     endif;
-                    ?>
-
-                <?php
                 endwhile;
                 ?>
             </div>

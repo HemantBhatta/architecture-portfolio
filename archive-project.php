@@ -10,11 +10,14 @@ get_header();
 
 <div class="page-header">
     <div class="container">
+        <p class="section-eyebrow"><?php esc_html_e( 'Selected Work', 'architect-theme' ); ?></p>
         <h1 class="page-title"><?php esc_html_e( 'Projects', 'architect-theme' ); ?></h1>
         <?php if ( get_the_archive_description() ) : ?>
             <div class="archive-description">
                 <?php the_archive_description(); ?>
             </div>
+        <?php else : ?>
+            <p class="page-header-subtitle"><?php esc_html_e( 'Dynamics 365 implementations across Finance & Operations, Project Operations, Supply Chain Management, and Business Central.', 'architect-theme' ); ?></p>
         <?php endif; ?>
     </div>
 </div>

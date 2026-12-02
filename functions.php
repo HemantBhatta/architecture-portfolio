@@ -1,6 +1,6 @@
 <?php
 /**
- * Architect Theme Functions
+ * NETREEMA Theme Functions
  *
  * @package Architect_Theme
  */
@@ -9,37 +9,20 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-// Theme version
-define( 'ARCHITECT_THEME_VERSION', '1.0.0' );
+define( 'ARCHITECT_THEME_VERSION', '2.1.0' );
+
+require_once get_template_directory() . '/inc/content-defaults.php';
 
 /**
  * Theme Setup
  */
 function architect_theme_setup() {
-    // Add default posts and comments RSS feed links to head
     add_theme_support( 'automatic-feed-links' );
-
-    // Let WordPress manage the document title
     add_theme_support( 'title-tag' );
-
-    // Enable support for Post Thumbnails
     add_theme_support( 'post-thumbnails' );
-
-    // Set post thumbnail size
-    set_post_thumbnail_size( 800, 600, true );
-
-    // Add custom image sizes
-    add_image_size( 'project-card', 600, 450, true );
-    add_image_size( 'project-hero', 1920, 1080, true );
-    add_image_size( 'project-gallery', 1200, 900, true );
-
-    // Register navigation menus
-    register_nav_menus( array(
-        'primary' => esc_html__( 'Primary Menu', 'architect-theme' ),
-        'footer'  => esc_html__( 'Footer Menu', 'architect-theme' ),
-    ) );
-
-    // Switch default core markup to output valid HTML5
+    add_theme_support( 'responsive-embeds' );
+    add_theme_support( 'editor-styles' );
+    add_theme_support( 'align-wide' );
     add_theme_support( 'html5', array(
         'search-form',
         'comment-form',
@@ -50,21 +33,65 @@ function architect_theme_setup() {
         'script',
     ) );
 
-    // Add theme support for custom logo
+    set_post_thumbnail_size( 1200, 750, true );
+    add_image_size( 'project-card', 800, 600, true );
+    add_image_size( 'project-hero', 1920, 1080, true );
+    add_image_size( 'project-gallery', 1200, 900, true );
+    add_image_size( 'article-card', 800, 500, true );
+    add_image_size( 'article-hero', 1400, 788, true );
+
+    register_nav_menus( array(
+        'primary' => esc_html__( 'Primary Menu', 'architect-theme' ),
+        'footer'  => esc_html__( 'Footer Menu', 'architect-theme' ),
+    ) );
+
     add_theme_support( 'custom-logo', array(
-        'height'      => 60,
-        'width'       => 200,
+        'height'      => 80,
+        'width'       => 360,
         'flex-height' => true,
         'flex-width'  => true,
     ) );
 
-    // Add support for editor styles
-    add_theme_support( 'editor-styles' );
-
-    // Add support for responsive embeds
-    add_theme_support( 'responsive-embeds' );
+    add_theme_support( 'editor-color-palette', array(
+        array(
+            'name'  => __( 'Primary Blue', 'architect-theme' ),
+            'slug'  => 'primary-blue',
+            'color' => '#009CF0',
+        ),
+        array(
+            'name'  => __( 'Cyan Accent', 'architect-theme' ),
+            'slug'  => 'cyan-accent',
+            'color' => '#00D9F5',
+        ),
+        array(
+            'name'  => __( 'Royal Blue', 'architect-theme' ),
+            'slug'  => 'royal-blue',
+            'color' => '#0647D9',
+        ),
+        array(
+            'name'  => __( 'Deep Navy', 'architect-theme' ),
+            'slug'  => 'deep-navy',
+            'color' => '#071B50',
+        ),
+    ) );
 }
 add_action( 'after_setup_theme', 'architect_theme_setup' );
+
+/**
+ * Register widget areas
+ */
+function architect_widgets_init() {
+    register_sidebar( array(
+        'name'          => __( 'Articles Sidebar', 'architect-theme' ),
+        'id'            => 'sidebar-1',
+        'description'   => __( 'Appears on article archives and article pages.', 'architect-theme' ),
+        'before_widget' => '<section id="%1$s" class="widget %2$s">',
+        'after_widget'  => '</section>',
+        'before_title'  => '<h2 class="widget-title">',
+        'after_title'   => '</h2>',
+    ) );
+}
+add_action( 'widgets_init', 'architect_widgets_init' );
 
 /**
  * Register Custom Post Type: Projects
@@ -102,7 +129,7 @@ function architect_register_project_post_type() {
 
     $args = array(
         'label'                 => __( 'Project', 'architect-theme' ),
-        'description'           => __( 'Architecture Projects', 'architect-theme' ),
+        'description'           => __( 'Dynamics 365 implementations, ERP projects, and business application case studies.', 'architect-theme' ),
         'labels'                => $labels,
         'supports'              => array( 'title', 'editor', 'thumbnail', 'excerpt', 'revisions' ),
         'taxonomies'            => array( 'project_category' ),
@@ -155,7 +182,7 @@ function architect_register_gallery_item_post_type() {
 
     $args = array(
         'label'                 => __( 'Gallery Item', 'architect-theme' ),
-        'description'           => __( 'Image Gallery Items for Homepage', 'architect-theme' ),
+        'description'           => __( 'Optional image gallery items.', 'architect-theme' ),
         'labels'                => $labels,
         'supports'              => array( 'title', 'thumbnail' ),
         'taxonomies'            => array( 'gallery_category' ),
@@ -163,7 +190,7 @@ function architect_register_gallery_item_post_type() {
         'public'                => false,
         'show_ui'               => true,
         'show_in_menu'          => true,
-        'menu_position'         => 6,
+        'menu_position'         => 20,
         'menu_icon'             => 'dashicons-format-gallery',
         'show_in_admin_bar'     => true,
         'show_in_nav_menus'     => false,
@@ -276,10 +303,8 @@ add_action( 'add_meta_boxes', 'architect_add_project_meta_boxes' );
  * Meta Box Callback
  */
 function architect_project_details_callback( $post ) {
-    // Add nonce for security
     wp_nonce_field( 'architect_save_project_details', 'architect_project_details_nonce' );
 
-    // Get existing values
     $year     = get_post_meta( $post->ID, '_project_year', true );
     $location = get_post_meta( $post->ID, '_project_location', true );
     $typology = get_post_meta( $post->ID, '_project_typology', true );
@@ -287,58 +312,44 @@ function architect_project_details_callback( $post ) {
     $tools    = get_post_meta( $post->ID, '_project_tools', true );
     $status   = get_post_meta( $post->ID, '_project_status', true );
     $pdf_url  = get_post_meta( $post->ID, '_project_pdf_url', true );
-
     ?>
     <style>
-        .project-meta-field {
-            margin-bottom: 20px;
-        }
-        .project-meta-field label {
-            display: block;
-            font-weight: 600;
-            margin-bottom: 5px;
-        }
+        .project-meta-field { margin-bottom: 20px; }
+        .project-meta-field label { display: block; font-weight: 600; margin-bottom: 5px; }
         .project-meta-field input,
         .project-meta-field select,
-        .project-meta-field textarea {
-            width: 100%;
-            padding: 8px;
-        }
-        .project-meta-field small {
-            display: block;
-            margin-top: 5px;
-            color: #666;
-        }
+        .project-meta-field textarea { width: 100%; padding: 8px; }
+        .project-meta-field small { display: block; margin-top: 5px; color: #666; }
     </style>
 
     <div class="project-meta-field">
         <label for="project_year"><?php esc_html_e( 'Year', 'architect-theme' ); ?></label>
-        <input type="text" id="project_year" name="project_year" value="<?php echo esc_attr( $year ); ?>" placeholder="e.g., 2023">
-        <small><?php esc_html_e( 'The year the project was completed or started', 'architect-theme' ); ?></small>
+        <input type="text" id="project_year" name="project_year" value="<?php echo esc_attr( $year ); ?>" placeholder="<?php esc_attr_e( 'e.g., 2026', 'architect-theme' ); ?>">
+        <small><?php esc_html_e( 'The year the engagement was completed or started.', 'architect-theme' ); ?></small>
     </div>
 
     <div class="project-meta-field">
-        <label for="project_location"><?php esc_html_e( 'Location', 'architect-theme' ); ?></label>
-        <input type="text" id="project_location" name="project_location" value="<?php echo esc_attr( $location ); ?>" placeholder="e.g., New York, USA">
-        <small><?php esc_html_e( 'Project location (city, country)', 'architect-theme' ); ?></small>
+        <label for="project_location"><?php esc_html_e( 'Client / Region', 'architect-theme' ); ?></label>
+        <input type="text" id="project_location" name="project_location" value="<?php echo esc_attr( $location ); ?>" placeholder="<?php esc_attr_e( 'e.g., Kathmandu, Nepal', 'architect-theme' ); ?>">
+        <small><?php esc_html_e( 'Client name, industry, or region. Leave blank if confidential.', 'architect-theme' ); ?></small>
     </div>
 
     <div class="project-meta-field">
-        <label for="project_typology"><?php esc_html_e( 'Typology', 'architect-theme' ); ?></label>
-        <input type="text" id="project_typology" name="project_typology" value="<?php echo esc_attr( $typology ); ?>" placeholder="e.g., Residential, Commercial">
-        <small><?php esc_html_e( 'Type of architecture (residential, commercial, etc.)', 'architect-theme' ); ?></small>
+        <label for="project_typology"><?php esc_html_e( 'Solution Type', 'architect-theme' ); ?></label>
+        <input type="text" id="project_typology" name="project_typology" value="<?php echo esc_attr( $typology ); ?>" placeholder="<?php esc_attr_e( 'e.g., Finance & Operations, Business Central, Project Operations', 'architect-theme' ); ?>">
+        <small><?php esc_html_e( 'Type of solution delivered.', 'architect-theme' ); ?></small>
     </div>
 
     <div class="project-meta-field">
         <label for="project_role"><?php esc_html_e( 'Role', 'architect-theme' ); ?></label>
-        <input type="text" id="project_role" name="project_role" value="<?php echo esc_attr( $role ); ?>" placeholder="e.g., Lead Designer, Architect">
-        <small><?php esc_html_e( 'Your role in the project', 'architect-theme' ); ?></small>
+        <input type="text" id="project_role" name="project_role" value="<?php echo esc_attr( $role ); ?>" placeholder="<?php esc_attr_e( 'e.g., Lead Consultant', 'architect-theme' ); ?>">
+        <small><?php esc_html_e( 'Your role on the project.', 'architect-theme' ); ?></small>
     </div>
 
     <div class="project-meta-field">
-        <label for="project_tools"><?php esc_html_e( 'Tools / Software', 'architect-theme' ); ?></label>
-        <textarea id="project_tools" name="project_tools" rows="3" placeholder="e.g., Revit, AutoCAD, SketchUp, Photoshop"><?php echo esc_textarea( $tools ); ?></textarea>
-        <small><?php esc_html_e( 'Software and tools used in the project', 'architect-theme' ); ?></small>
+        <label for="project_tools"><?php esc_html_e( 'Platforms / Tools', 'architect-theme' ); ?></label>
+        <textarea id="project_tools" name="project_tools" rows="3" placeholder="<?php esc_attr_e( 'e.g., Dynamics 365 F&O, Business Central, Power BI, Power Automate', 'architect-theme' ); ?>"><?php echo esc_textarea( $tools ); ?></textarea>
+        <small><?php esc_html_e( 'Dynamics 365 apps and Power Platform tools used.', 'architect-theme' ); ?></small>
     </div>
 
     <div class="project-meta-field">
@@ -348,14 +359,15 @@ function architect_project_details_callback( $post ) {
             <option value="Completed" <?php selected( $status, 'Completed' ); ?>><?php esc_html_e( 'Completed', 'architect-theme' ); ?></option>
             <option value="In Progress" <?php selected( $status, 'In Progress' ); ?>><?php esc_html_e( 'In Progress', 'architect-theme' ); ?></option>
             <option value="Concept" <?php selected( $status, 'Concept' ); ?>><?php esc_html_e( 'Concept', 'architect-theme' ); ?></option>
-            <option value="Academic" <?php selected( $status, 'Academic' ); ?>><?php esc_html_e( 'Academic', 'architect-theme' ); ?></option>
+            <option value="Proposal" <?php selected( $status, 'Proposal' ); ?>><?php esc_html_e( 'Proposal', 'architect-theme' ); ?></option>
+            <option value="Academic" <?php selected( $status, 'Academic' ); ?>><?php esc_html_e( 'Internal / Training', 'architect-theme' ); ?></option>
         </select>
     </div>
 
     <div class="project-meta-field">
-        <label for="project_pdf_url"><?php esc_html_e( 'PDF Attachment URL (Optional)', 'architect-theme' ); ?></label>
-        <input type="url" id="project_pdf_url" name="project_pdf_url" value="<?php echo esc_url( $pdf_url ); ?>" placeholder="https://example.com/project.pdf">
-        <small><?php esc_html_e( 'Link to downloadable PDF portfolio or presentation', 'architect-theme' ); ?></small>
+        <label for="project_pdf_url"><?php esc_html_e( 'Case Study PDF URL (Optional)', 'architect-theme' ); ?></label>
+        <input type="url" id="project_pdf_url" name="project_pdf_url" value="<?php echo esc_url( $pdf_url ); ?>" placeholder="https://example.com/case-study.pdf">
+        <small><?php esc_html_e( 'Optional downloadable case study or presentation.', 'architect-theme' ); ?></small>
     </div>
     <?php
 }
@@ -364,32 +376,29 @@ function architect_project_details_callback( $post ) {
  * Save Meta Box Data
  */
 function architect_save_project_details( $post_id ) {
-    // Check if nonce is set
     if ( ! isset( $_POST['architect_project_details_nonce'] ) ) {
         return;
     }
 
-    // Verify nonce
     if ( ! wp_verify_nonce( $_POST['architect_project_details_nonce'], 'architect_save_project_details' ) ) {
         return;
     }
 
-    // Check if autosave
     if ( defined( 'DOING_AUTOSAVE' ) && DOING_AUTOSAVE ) {
         return;
     }
 
-    // Check user permissions
     if ( ! current_user_can( 'edit_post', $post_id ) ) {
         return;
     }
 
-    // Save meta data
     $fields = array( 'year', 'location', 'typology', 'role', 'tools', 'status', 'pdf_url' );
 
     foreach ( $fields as $field ) {
         if ( isset( $_POST[ 'project_' . $field ] ) ) {
-            $value = sanitize_text_field( $_POST[ 'project_' . $field ] );
+            $value = ( 'tools' === $field )
+                ? sanitize_textarea_field( $_POST[ 'project_' . $field ] )
+                : sanitize_text_field( $_POST[ 'project_' . $field ] );
             update_post_meta( $post_id, '_project_' . $field, $value );
         }
     }
@@ -400,68 +409,50 @@ add_action( 'save_post', 'architect_save_project_details' );
  * Enqueue Scripts and Styles
  */
 function architect_enqueue_scripts() {
-    // Enqueue Bootstrap CSS
-    wp_enqueue_style( 
-        'bootstrap', 
-        'https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css', 
-        array(), 
-        '5.3.2' 
+    wp_enqueue_style(
+        'bootstrap',
+        'https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css',
+        array(),
+        '5.3.2'
     );
 
-    // Enqueue Google Fonts
-    wp_enqueue_style( 
-        'google-fonts', 
-        'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap', 
-        array(), 
-        null 
+    wp_enqueue_style(
+        'google-fonts',
+        'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap',
+        array(),
+        null
     );
 
-    // Enqueue Font Awesome for icons
-    wp_enqueue_style( 
-        'font-awesome', 
-        'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css', 
-        array(), 
-        '6.4.0' 
+    wp_enqueue_style(
+        'font-awesome',
+        'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
+        array(),
+        '6.4.0'
     );
 
-    // Enqueue theme stylesheet
-    wp_enqueue_style( 
-        'architect-theme-style', 
-        get_stylesheet_uri(), 
-        array( 'bootstrap' ), 
-        ARCHITECT_THEME_VERSION 
+    wp_enqueue_style(
+        'architect-theme-style',
+        get_stylesheet_uri(),
+        array( 'bootstrap' ),
+        ARCHITECT_THEME_VERSION
     );
 
-    // Enqueue Bootstrap JS
-    wp_enqueue_script( 
-        'bootstrap', 
-        'https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js', 
-        array(), 
-        '5.3.2', 
-        true 
+    wp_enqueue_script(
+        'bootstrap',
+        'https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js',
+        array(),
+        '5.3.2',
+        true
     );
 
-    // Enqueue theme JavaScript
-    wp_enqueue_script( 
-        'architect-theme-script', 
-        get_template_directory_uri() . '/js/theme.js', 
-        array( 'jquery' ), 
-        ARCHITECT_THEME_VERSION, 
-        true 
+    wp_enqueue_script(
+        'architect-theme-script',
+        get_template_directory_uri() . '/js/theme.js',
+        array( 'jquery' ),
+        ARCHITECT_THEME_VERSION,
+        true
     );
 
-    // Enqueue home gallery script (front page only)
-    if ( is_front_page() ) {
-        wp_enqueue_script( 
-            'architect-home-gallery', 
-            get_template_directory_uri() . '/js/home-gallery.js', 
-            array(), 
-            ARCHITECT_THEME_VERSION, 
-            true 
-        );
-    }
-
-    // Localize script for AJAX
     wp_localize_script( 'architect-theme-script', 'architectTheme', array(
         'ajaxurl' => admin_url( 'admin-ajax.php' ),
         'nonce'   => wp_create_nonce( 'architect_filter_nonce' ),
@@ -470,180 +461,53 @@ function architect_enqueue_scripts() {
 add_action( 'wp_enqueue_scripts', 'architect_enqueue_scripts' );
 
 /**
+ * Customizer helper
+ */
+function architect_customizer_text( $wp_customize, $id, $label, $section, $default = '', $type = 'text', $description = '' ) {
+    $sanitize = ( 'textarea' === $type ) ? 'wp_kses_post' : 'sanitize_text_field';
+    if ( 'url' === $type ) {
+        $sanitize = 'esc_url_raw';
+    } elseif ( 'email' === $type ) {
+        $sanitize = 'sanitize_email';
+    }
+
+    $wp_customize->add_setting( $id, array(
+        'default'           => $default,
+        'sanitize_callback' => $sanitize,
+    ) );
+
+    $wp_customize->add_control( $id, array(
+        'label'       => $label,
+        'description' => $description,
+        'section'     => $section,
+        'type'        => $type,
+    ) );
+}
+
+/**
  * Customizer Settings
  */
 function architect_customize_register( $wp_customize ) {
-    
-    // Hero Section
+
     $wp_customize->add_section( 'architect_hero_section', array(
-        'title'    => __( 'Hero Section', 'architect-theme' ),
-        'priority' => 30,
+        'title'       => __( 'Hero Section', 'architect-theme' ),
+        'description' => __( 'Homepage hero headline, supporting copy, and buttons.', 'architect-theme' ),
+        'priority'    => 30,
     ) );
 
-    // Hero Title
-    $wp_customize->add_setting( 'hero_title', array(
-        'default'           => __( 'Architecture & Design Portfolio', 'architect-theme' ),
-        'sanitize_callback' => 'sanitize_text_field',
-    ) );
+    architect_customizer_text( $wp_customize, 'hero_eyebrow', __( 'Hero Eyebrow', 'architect-theme' ), 'architect_hero_section', __( 'Microsoft Dynamics 365 Consulting', 'architect-theme' ) );
+    architect_customizer_text( $wp_customize, 'hero_title', __( 'Hero Title', 'architect-theme' ), 'architect_hero_section', __( 'Dynamics 365 ERP that finance, projects, and operations can actually run.', 'architect-theme' ) );
+    architect_customizer_text( $wp_customize, 'hero_subtitle', __( 'Hero Subtitle', 'architect-theme' ), 'architect_hero_section', __( 'NETREEMA implements, configures, and supports Microsoft Dynamics 365 — Finance & Operations, Project Operations, Supply Chain Management, Business Central — and the Power Platform around them.', 'architect-theme' ), 'textarea' );
+    architect_customizer_text( $wp_customize, 'cta_button_1_text', __( 'Primary Button Text', 'architect-theme' ), 'architect_hero_section', __( 'Request a Consultation', 'architect-theme' ) );
+    architect_customizer_text( $wp_customize, 'cta_button_1_url', __( 'Primary Button URL', 'architect-theme' ), 'architect_hero_section', '', 'url', __( 'Leave empty to use the Contact page.', 'architect-theme' ) );
+    architect_customizer_text( $wp_customize, 'cta_button_2_text', __( 'Secondary Button Text', 'architect-theme' ), 'architect_hero_section', __( 'View Solutions', 'architect-theme' ) );
+    architect_customizer_text( $wp_customize, 'cta_button_2_url', __( 'Secondary Button URL', 'architect-theme' ), 'architect_hero_section', '', 'url', __( 'Leave empty to jump to the Solutions section.', 'architect-theme' ) );
 
-    $wp_customize->add_control( 'hero_title', array(
-        'label'   => __( 'Hero Title', 'architect-theme' ),
-        'section' => 'architect_hero_section',
-        'type'    => 'text',
-    ) );
-
-    // Hero Subtitle
-    $wp_customize->add_setting( 'hero_subtitle', array(
-        'default'           => __( 'Crafting spaces that inspire and innovate', 'architect-theme' ),
-        'sanitize_callback' => 'sanitize_text_field',
-    ) );
-
-    $wp_customize->add_control( 'hero_subtitle', array(
-        'label'   => __( 'Hero Subtitle', 'architect-theme' ),
-        'section' => 'architect_hero_section',
-        'type'    => 'textarea',
-    ) );
-
-    // CTA Button 1 Text
-    $wp_customize->add_setting( 'cta_button_1_text', array(
-        'default'           => __( 'View Portfolio', 'architect-theme' ),
-        'sanitize_callback' => 'sanitize_text_field',
-    ) );
-
-    $wp_customize->add_control( 'cta_button_1_text', array(
-        'label'   => __( 'CTA Button 1 Text', 'architect-theme' ),
-        'section' => 'architect_hero_section',
-        'type'    => 'text',
-    ) );
-
-    // CTA Button 1 URL
-    $wp_customize->add_setting( 'cta_button_1_url', array(
-        'default'           => '/projects/',
-        'sanitize_callback' => 'esc_url_raw',
-    ) );
-
-    $wp_customize->add_control( 'cta_button_1_url', array(
-        'label'   => __( 'CTA Button 1 URL', 'architect-theme' ),
-        'section' => 'architect_hero_section',
-        'type'    => 'url',
-    ) );
-
-    // CTA Button 2 Text
-    $wp_customize->add_setting( 'cta_button_2_text', array(
-        'default'           => __( 'Download CV', 'architect-theme' ),
-        'sanitize_callback' => 'sanitize_text_field',
-    ) );
-
-    $wp_customize->add_control( 'cta_button_2_text', array(
-        'label'   => __( 'CTA Button 2 Text', 'architect-theme' ),
-        'section' => 'architect_hero_section',
-        'type'    => 'text',
-    ) );
-
-    // CTA Button 2 URL (CV)
-    $wp_customize->add_setting( 'cta_button_2_url', array(
-        'default'           => '',
-        'sanitize_callback' => 'esc_url_raw',
-    ) );
-
-    $wp_customize->add_control( 'cta_button_2_url', array(
-        'label'       => __( 'CTA Button 2 URL (CV PDF)', 'architect-theme' ),
-        'description' => __( 'Upload CV to Media Library and paste URL here', 'architect-theme' ),
-        'section'     => 'architect_hero_section',
-        'type'        => 'url',
-    ) );
-
-    // Contact Information Section
-    $wp_customize->add_section( 'architect_contact_section', array(
-        'title'    => __( 'Contact Information', 'architect-theme' ),
-        'priority' => 40,
-    ) );
-
-    // Email
-    $wp_customize->add_setting( 'contact_email', array(
-        'default'           => '',
-        'sanitize_callback' => 'sanitize_email',
-    ) );
-
-    $wp_customize->add_control( 'contact_email', array(
-        'label'   => __( 'Email Address', 'architect-theme' ),
-        'section' => 'architect_contact_section',
-        'type'    => 'email',
-    ) );
-
-    // Phone
-    $wp_customize->add_setting( 'contact_phone', array(
-        'default'           => '',
-        'sanitize_callback' => 'sanitize_text_field',
-    ) );
-
-    $wp_customize->add_control( 'contact_phone', array(
-        'label'   => __( 'Phone Number', 'architect-theme' ),
-        'section' => 'architect_contact_section',
-        'type'    => 'text',
-    ) );
-
-    // Location
-    $wp_customize->add_setting( 'contact_location', array(
-        'default'           => '',
-        'sanitize_callback' => 'sanitize_text_field',
-    ) );
-
-    $wp_customize->add_control( 'contact_location', array(
-        'label'   => __( 'Location', 'architect-theme' ),
-        'section' => 'architect_contact_section',
-        'type'    => 'text',
-    ) );
-
-    // Social Links Section
-    $wp_customize->add_section( 'architect_social_section', array(
-        'title'    => __( 'Social Links', 'architect-theme' ),
-        'priority' => 50,
-    ) );
-
-    // LinkedIn
-    $wp_customize->add_setting( 'social_linkedin', array(
-        'default'           => '',
-        'sanitize_callback' => 'esc_url_raw',
-    ) );
-
-    $wp_customize->add_control( 'social_linkedin', array(
-        'label'   => __( 'LinkedIn URL', 'architect-theme' ),
-        'section' => 'architect_social_section',
-        'type'    => 'url',
-    ) );
-
-    // Instagram
-    $wp_customize->add_setting( 'social_instagram', array(
-        'default'           => '',
-        'sanitize_callback' => 'esc_url_raw',
-    ) );
-
-    $wp_customize->add_control( 'social_instagram', array(
-        'label'   => __( 'Instagram URL', 'architect-theme' ),
-        'section' => 'architect_social_section',
-        'type'    => 'url',
-    ) );
-
-    // Behance
-    $wp_customize->add_setting( 'social_behance', array(
-        'default'           => '',
-        'sanitize_callback' => 'esc_url_raw',
-    ) );
-
-    $wp_customize->add_control( 'social_behance', array(
-        'label'   => __( 'Behance URL', 'architect-theme' ),
-        'section' => 'architect_social_section',
-        'type'    => 'url',
-    ) );
-
-    // Hero Background Section
     $wp_customize->add_section( 'architect_hero_background_section', array(
         'title'    => __( 'Hero Background', 'architect-theme' ),
         'priority' => 31,
     ) );
 
-    // Hero Background Image
     $wp_customize->add_setting( 'hero_background_image', array(
         'default'           => '',
         'sanitize_callback' => 'absint',
@@ -651,12 +515,11 @@ function architect_customize_register( $wp_customize ) {
 
     $wp_customize->add_control( new WP_Customize_Media_Control( $wp_customize, 'hero_background_image', array(
         'label'       => __( 'Hero Background Image', 'architect-theme' ),
-        'description' => __( 'Upload a background image for the hero section', 'architect-theme' ),
+        'description' => __( 'Optional. The default layout is a clean light hero without a photo.', 'architect-theme' ),
         'section'     => 'architect_hero_background_section',
         'mime_type'   => 'image',
     ) ) );
 
-    // Background Position
     $wp_customize->add_setting( 'hero_bg_position', array(
         'default'           => 'center',
         'sanitize_callback' => 'sanitize_text_field',
@@ -673,15 +536,14 @@ function architect_customize_register( $wp_customize ) {
         ),
     ) );
 
-    // Overlay Opacity
     $wp_customize->add_setting( 'hero_overlay_opacity', array(
-        'default'           => '0.3',
+        'default'           => '0.15',
         'sanitize_callback' => 'architect_sanitize_opacity',
     ) );
 
     $wp_customize->add_control( 'hero_overlay_opacity', array(
         'label'       => __( 'Overlay Opacity', 'architect-theme' ),
-        'description' => __( '0 = transparent, 1 = solid', 'architect-theme' ),
+        'description' => __( 'Only used when a background image is set.', 'architect-theme' ),
         'section'     => 'architect_hero_background_section',
         'type'        => 'number',
         'input_attrs' => array(
@@ -691,92 +553,146 @@ function architect_customize_register( $wp_customize ) {
         ),
     ) );
 
-    // Header CTA Section
-    $wp_customize->add_section( 'architect_header_cta_section', array(
-        'title'    => __( 'Header CTA', 'architect-theme' ),
+    $wp_customize->add_section( 'architect_focus_section', array(
+        'title'       => __( 'Why NETREEMA', 'architect-theme' ),
+        'description' => __( 'Four homepage cards under the hero. Leave a title empty to hide that card.', 'architect-theme' ),
+        'priority'    => 32,
+    ) );
+
+    architect_customizer_text( $wp_customize, 'why_section_eyebrow', __( 'Eyebrow', 'architect-theme' ), 'architect_focus_section', __( 'Why NETREEMA', 'architect-theme' ) );
+    architect_customizer_text( $wp_customize, 'why_section_title', __( 'Section Title', 'architect-theme' ), 'architect_focus_section', __( 'A Dynamics 365 practice built around finance, projects, and operations', 'architect-theme' ) );
+    architect_customizer_text( $wp_customize, 'why_section_subtitle', __( 'Section Subtitle', 'architect-theme' ), 'architect_focus_section', __( 'Implementation, configuration, and support for Microsoft Dynamics 365 — not custom software development, and not generic cloud projects.', 'architect-theme' ), 'textarea' );
+
+    $focus_defaults = architect_focus_defaults();
+
+    for ( $i = 1; $i <= 4; $i++ ) {
+        architect_customizer_text( $wp_customize, "focus_{$i}_title", sprintf( __( 'Card %d Title', 'architect-theme' ), $i ), 'architect_focus_section', $focus_defaults[ $i ][0] );
+        architect_customizer_text( $wp_customize, "focus_{$i}_text", sprintf( __( 'Card %d Description', 'architect-theme' ), $i ), 'architect_focus_section', $focus_defaults[ $i ][1], 'textarea' );
+    }
+
+    $wp_customize->add_section( 'architect_solutions_section', array(
+        'title'       => __( 'Solutions', 'architect-theme' ),
+        'description' => __( 'Eight Dynamics 365 and Power Platform cards. Leave a title empty to hide that card. Put one bullet per line.', 'architect-theme' ),
+        'priority'    => 32,
+    ) );
+
+    architect_customizer_text( $wp_customize, 'solutions_section_eyebrow', __( 'Eyebrow', 'architect-theme' ), 'architect_solutions_section', __( 'Solutions', 'architect-theme' ) );
+    architect_customizer_text( $wp_customize, 'solutions_section_title', __( 'Section Title', 'architect-theme' ), 'architect_solutions_section', __( 'Dynamics 365 services: implementation, configuration, and support', 'architect-theme' ) );
+    architect_customizer_text( $wp_customize, 'solutions_section_subtitle', __( 'Section Subtitle', 'architect-theme' ), 'architect_solutions_section', __( 'Choose the right Dynamics 365 platform, set it up correctly the first time, and keep it running as the business changes.', 'architect-theme' ), 'textarea' );
+
+    $solutions_defaults = architect_solutions_defaults();
+    for ( $i = 1; $i <= 8; $i++ ) {
+        architect_customizer_text( $wp_customize, "solution_{$i}_title", sprintf( __( 'Solution %d Title', 'architect-theme' ), $i ), 'architect_solutions_section', $solutions_defaults[ $i ]['title'] );
+        architect_customizer_text( $wp_customize, "solution_{$i}_text", sprintf( __( 'Solution %d Description', 'architect-theme' ), $i ), 'architect_solutions_section', $solutions_defaults[ $i ]['text'], 'textarea' );
+        architect_customizer_text( $wp_customize, "solution_{$i}_bullets", sprintf( __( 'Solution %d Bullets', 'architect-theme' ), $i ), 'architect_solutions_section', $solutions_defaults[ $i ]['bullets'], 'textarea' );
+    }
+
+    $wp_customize->add_section( 'architect_process_section', array(
+        'title'       => __( 'Implementation Process', 'architect-theme' ),
+        'description' => __( 'Six-step process on the homepage. Leave a title empty to hide that step.', 'architect-theme' ),
+        'priority'    => 33,
+    ) );
+
+    architect_customizer_text( $wp_customize, 'process_section_eyebrow', __( 'Eyebrow', 'architect-theme' ), 'architect_process_section', __( 'How we work', 'architect-theme' ) );
+    architect_customizer_text( $wp_customize, 'process_section_title', __( 'Section Title', 'architect-theme' ), 'architect_process_section', __( 'A proven Dynamics 365 implementation process', 'architect-theme' ) );
+    architect_customizer_text( $wp_customize, 'process_section_subtitle', __( 'Section Subtitle', 'architect-theme' ), 'architect_process_section', __( 'How an engagement moves from planning to a system the finance, project, and operations teams actually use.', 'architect-theme' ), 'textarea' );
+
+    $process_defaults = architect_process_defaults();
+    for ( $i = 1; $i <= 6; $i++ ) {
+        architect_customizer_text( $wp_customize, "process_{$i}_title", sprintf( __( 'Step %d Title', 'architect-theme' ), $i ), 'architect_process_section', $process_defaults[ $i ][0] );
+        architect_customizer_text( $wp_customize, "process_{$i}_text", sprintf( __( 'Step %d Description', 'architect-theme' ), $i ), 'architect_process_section', $process_defaults[ $i ][1], 'textarea' );
+    }
+
+    $wp_customize->add_section( 'architect_faq_section', array(
+        'title'       => __( 'Homepage FAQ', 'architect-theme' ),
+        'description' => __( 'Leave a question empty to hide that item.', 'architect-theme' ),
+        'priority'    => 34,
+    ) );
+
+    architect_customizer_text( $wp_customize, 'faq_section_eyebrow', __( 'Eyebrow', 'architect-theme' ), 'architect_faq_section', __( 'Implementation insights', 'architect-theme' ) );
+    architect_customizer_text( $wp_customize, 'faq_section_title', __( 'Section Title', 'architect-theme' ), 'architect_faq_section', __( 'Frequently asked questions', 'architect-theme' ) );
+
+    $faq_defaults = architect_faq_defaults();
+    for ( $i = 1; $i <= 6; $i++ ) {
+        architect_customizer_text( $wp_customize, "faq_{$i}_question", sprintf( __( 'Question %d', 'architect-theme' ), $i ), 'architect_faq_section', $faq_defaults[ $i ][0] );
+        architect_customizer_text( $wp_customize, "faq_{$i}_answer", sprintf( __( 'Answer %d', 'architect-theme' ), $i ), 'architect_faq_section', $faq_defaults[ $i ][1], 'textarea' );
+    }
+
+    $wp_customize->add_section( 'architect_articles_section', array(
+        'title'    => __( 'Articles Section', 'architect-theme' ),
         'priority' => 35,
     ) );
 
-    // Header CV Button Text
-    $wp_customize->add_setting( 'header_cv_text', array(
-        'default'           => __( 'CV', 'architect-theme' ),
-        'sanitize_callback' => 'sanitize_text_field',
+    architect_customizer_text( $wp_customize, 'articles_section_eyebrow', __( 'Eyebrow', 'architect-theme' ), 'architect_articles_section', __( 'Insights', 'architect-theme' ) );
+    architect_customizer_text( $wp_customize, 'articles_section_title', __( 'Section Title', 'architect-theme' ), 'architect_articles_section', __( 'Guides for Dynamics 365, Power Platform, and Copilot', 'architect-theme' ) );
+    architect_customizer_text( $wp_customize, 'articles_section_subtitle', __( 'Section Subtitle', 'architect-theme' ), 'architect_articles_section', __( 'Practical articles on Finance & Operations, Project Operations, Supply Chain Management, Business Central, Power Apps, Power BI, Power Automate, and Copilot.', 'architect-theme' ), 'textarea' );
+
+    $wp_customize->add_section( 'architect_projects_copy_section', array(
+        'title'    => __( 'Projects Section', 'architect-theme' ),
+        'priority' => 36,
     ) );
 
-    $wp_customize->add_control( 'header_cv_text', array(
-        'label'   => __( 'CV Button Text', 'architect-theme' ),
-        'section' => 'architect_header_cta_section',
-        'type'    => 'text',
+    architect_customizer_text( $wp_customize, 'projects_section_eyebrow', __( 'Eyebrow', 'architect-theme' ), 'architect_projects_copy_section', __( 'Selected work', 'architect-theme' ) );
+    architect_customizer_text( $wp_customize, 'projects_section_title', __( 'Section Title', 'architect-theme' ), 'architect_projects_copy_section', __( 'Dynamics 365 implementations and ERP projects', 'architect-theme' ) );
+    architect_customizer_text( $wp_customize, 'projects_section_subtitle', __( 'Section Subtitle', 'architect-theme' ), 'architect_projects_copy_section', __( 'Case studies from Finance & Operations, Business Central, Project Operations, and supply chain engagements. Add real projects in WordPress — do not invent client results.', 'architect-theme' ), 'textarea' );
+
+    $wp_customize->add_section( 'architect_header_cta_section', array(
+        'title'    => __( 'Header CTA', 'architect-theme' ),
+        'priority' => 37,
     ) );
 
-    // Header CV URL
-    $wp_customize->add_setting( 'header_cv_url', array(
-        'default'           => '',
-        'sanitize_callback' => 'esc_url_raw',
+    architect_customizer_text( $wp_customize, 'header_cv_text', __( 'Header Button Text', 'architect-theme' ), 'architect_header_cta_section', __( 'Request a Consultation', 'architect-theme' ) );
+    architect_customizer_text( $wp_customize, 'header_cv_url', __( 'Header Button URL', 'architect-theme' ), 'architect_header_cta_section', '', 'url', __( 'Leave empty to use the Contact page.', 'architect-theme' ) );
+
+    $wp_customize->add_section( 'architect_contact_section', array(
+        'title'    => __( 'Contact Information', 'architect-theme' ),
+        'priority' => 40,
     ) );
 
-    $wp_customize->add_control( 'header_cv_url', array(
-        'label'       => __( 'CV URL', 'architect-theme' ),
-        'description' => __( 'Upload CV to Media Library and paste URL here. Leave empty to hide button.', 'architect-theme' ),
-        'section'     => 'architect_header_cta_section',
-        'type'        => 'url',
-    ) );
+    architect_customizer_text( $wp_customize, 'contact_email', __( 'Email Address', 'architect-theme' ), 'architect_contact_section', '', 'email' );
+    architect_customizer_text( $wp_customize, 'contact_phone', __( 'Phone Number', 'architect-theme' ), 'architect_contact_section', '', 'text', __( 'Shown in the consultant profile, header, footer, and contact page.', 'architect-theme' ) );
+    architect_customizer_text( $wp_customize, 'contact_location', __( 'Location', 'architect-theme' ), 'architect_contact_section' );
 
-    // Profile Section
     $wp_customize->add_section( 'architect_profile_section', array(
-        'title'    => __( 'Profile Section', 'architect-theme' ),
-        'priority' => 45,
+        'title'       => __( 'Consultant Profile', 'architect-theme' ),
+        'description' => __( 'Photograph, name, designation, phone, and introduction. These appear on the homepage and About page.', 'architect-theme' ),
+        'priority'    => 45,
     ) );
 
-    // Profile Photo
     $wp_customize->add_setting( 'profile_photo', array(
         'default'           => '',
         'sanitize_callback' => 'absint',
     ) );
 
     $wp_customize->add_control( new WP_Customize_Media_Control( $wp_customize, 'profile_photo', array(
-        'label'       => __( 'Profile Photo', 'architect-theme' ),
-        'description' => __( 'Upload a professional photo (recommended: 600x600px)', 'architect-theme' ),
+        'label'       => __( 'Consultant Photograph', 'architect-theme' ),
+        'description' => __( 'Upload a professional photo. Recommended: 800x1000px or square.', 'architect-theme' ),
         'section'     => 'architect_profile_section',
         'mime_type'   => 'image',
     ) ) );
 
-    // Profile Name
-    $wp_customize->add_setting( 'profile_name', array(
-        'default'           => '',
-        'sanitize_callback' => 'sanitize_text_field',
+    architect_customizer_text( $wp_customize, 'profile_name', __( 'Full Name', 'architect-theme' ), 'architect_profile_section', __( 'Consultant Name', 'architect-theme' ) );
+    architect_customizer_text( $wp_customize, 'profile_designation', __( 'Designation', 'architect-theme' ), 'architect_profile_section', __( 'Dynamics 365 ERP Consultant', 'architect-theme' ) );
+    architect_customizer_text( $wp_customize, 'profile_phone', __( 'Profile Phone Number', 'architect-theme' ), 'architect_profile_section', '', 'text', __( 'Leave empty to reuse the Contact Information phone number.', 'architect-theme' ) );
+    architect_customizer_text( $wp_customize, 'profile_bio', __( 'Short Introduction', 'architect-theme' ), 'architect_profile_section', __( 'Add a short introduction about the consultant and Dynamics 365 experience. Edit this from Appearance → Customize → Consultant Profile. Do not invent certifications or client results.', 'architect-theme' ), 'textarea' );
+    architect_customizer_text( $wp_customize, 'profile_academics', __( 'Expertise Highlights', 'architect-theme' ), 'architect_profile_section', "Dynamics 365 Finance & Operations\nProject Operations\nSupply Chain Management\nBusiness Central\nPower Apps\nPower BI\nPower Automate\nCopilot", 'textarea', __( 'One highlight per line.', 'architect-theme' ) );
+
+    $wp_customize->add_section( 'architect_footer_section', array(
+        'title'    => __( 'Footer', 'architect-theme' ),
+        'priority' => 48,
     ) );
 
-    $wp_customize->add_control( 'profile_name', array(
-        'label'   => __( 'Name', 'architect-theme' ),
-        'section' => 'architect_profile_section',
-        'type'    => 'text',
+    architect_customizer_text( $wp_customize, 'footer_intro', __( 'Company Introduction', 'architect-theme' ), 'architect_footer_section', __( 'NETREEMA is a Microsoft Dynamics 365 consulting practice focused on Finance & Operations, Project Operations, Supply Chain Management, Business Central, and the Power Platform around them.', 'architect-theme' ), 'textarea' );
+
+    $wp_customize->add_section( 'architect_social_section', array(
+        'title'    => __( 'Social Links', 'architect-theme' ),
+        'priority' => 50,
     ) );
 
-    // Profile Bio
-    $wp_customize->add_setting( 'profile_bio', array(
-        'default'           => '',
-        'sanitize_callback' => 'wp_kses_post',
-    ) );
-
-    $wp_customize->add_control( 'profile_bio', array(
-        'label'   => __( 'Short Bio', 'architect-theme' ),
-        'section' => 'architect_profile_section',
-        'type'    => 'textarea',
-    ) );
-
-    // Academic Highlights
-    $wp_customize->add_setting( 'profile_academics', array(
-        'default'           => '',
-        'sanitize_callback' => 'wp_kses_post',
-    ) );
-
-    $wp_customize->add_control( 'profile_academics', array(
-        'label'       => __( 'Academic Highlights', 'architect-theme' ),
-        'description' => __( 'Education, awards, thesis. Separate items with line breaks.', 'architect-theme' ),
-        'section'     => 'architect_profile_section',
-        'type'        => 'textarea',
-    ) );
+    architect_customizer_text( $wp_customize, 'social_linkedin', __( 'LinkedIn URL', 'architect-theme' ), 'architect_social_section', '', 'url' );
+    architect_customizer_text( $wp_customize, 'social_x', __( 'X (Twitter) URL', 'architect-theme' ), 'architect_social_section', '', 'url' );
+    architect_customizer_text( $wp_customize, 'social_instagram', __( 'Instagram URL', 'architect-theme' ), 'architect_social_section', '', 'url' );
+    architect_customizer_text( $wp_customize, 'social_behance', __( 'Behance URL', 'architect-theme' ), 'architect_social_section', '', 'url' );
 }
 add_action( 'customize_register', 'architect_customize_register' );
 
@@ -786,7 +702,7 @@ add_action( 'customize_register', 'architect_customize_register' );
 function architect_filter_projects() {
     check_ajax_referer( 'architect_filter_nonce', 'nonce' );
 
-    $category = isset( $_POST['category'] ) ? sanitize_text_field( $_POST['category'] ) : '';
+    $category = isset( $_POST['category'] ) ? sanitize_text_field( wp_unslash( $_POST['category'] ) ) : '';
 
     $args = array(
         'post_type'      => 'project',
@@ -794,7 +710,7 @@ function architect_filter_projects() {
         'post_status'    => 'publish',
     );
 
-    if ( ! empty( $category ) && $category !== 'all' ) {
+    if ( ! empty( $category ) && 'all' !== $category ) {
         $args['tax_query'] = array(
             array(
                 'taxonomy' => 'project_category',
@@ -818,9 +734,7 @@ function architect_filter_projects() {
         echo '<div class="col-12"><p class="text-center">' . esc_html__( 'No projects found.', 'architect-theme' ) . '</p></div>';
     }
 
-    $output = ob_get_clean();
-
-    wp_send_json_success( $output );
+    wp_send_json_success( ob_get_clean() );
 }
 add_action( 'wp_ajax_filter_projects', 'architect_filter_projects' );
 add_action( 'wp_ajax_nopriv_filter_projects', 'architect_filter_projects' );
@@ -831,9 +745,8 @@ add_action( 'wp_ajax_nopriv_filter_projects', 'architect_filter_projects' );
 function architect_filter_projects_gallery() {
     check_ajax_referer( 'architect_filter_nonce', 'nonce' );
 
-    $category = isset( $_POST['category'] ) ? sanitize_text_field( $_POST['category'] ) : 'all';
+    $category = isset( $_POST['category'] ) ? sanitize_text_field( wp_unslash( $_POST['category'] ) ) : 'all';
 
-    // Set up query args
     $query_args = array(
         'post_type'      => 'project',
         'posts_per_page' => -1,
@@ -842,14 +755,9 @@ function architect_filter_projects_gallery() {
     );
 
     ob_start();
-    
-    // Use template part with args
     set_query_var( 'args', $query_args );
     get_template_part( 'template-parts/project', 'grid' );
-    
-    $output = ob_get_clean();
-
-    wp_send_json_success( array( 'html' => $output ) );
+    wp_send_json_success( array( 'html' => ob_get_clean() ) );
 }
 add_action( 'wp_ajax_filter_projects_gallery', 'architect_filter_projects_gallery' );
 add_action( 'wp_ajax_nopriv_filter_projects_gallery', 'architect_filter_projects_gallery' );
@@ -858,7 +766,7 @@ add_action( 'wp_ajax_nopriv_filter_projects_gallery', 'architect_filter_projects
  * Custom Excerpt Length
  */
 function architect_excerpt_length( $length ) {
-    return 20;
+    return is_singular() ? $length : 24;
 }
 add_filter( 'excerpt_length', 'architect_excerpt_length', 999 );
 
@@ -880,6 +788,9 @@ function architect_body_classes( $classes ) {
     if ( is_post_type_archive( 'project' ) ) {
         $classes[] = 'archive-project';
     }
+    if ( is_home() || is_category() || is_tag() || is_search() ) {
+        $classes[] = 'articles-listing';
+    }
     return $classes;
 }
 add_filter( 'body_class', 'architect_body_classes' );
@@ -890,9 +801,233 @@ add_filter( 'body_class', 'architect_body_classes' );
 function architect_theme_activation() {
     architect_register_project_post_type();
     architect_register_project_category_taxonomy();
+    architect_seed_default_content();
     flush_rewrite_rules();
 }
 add_action( 'after_switch_theme', 'architect_theme_activation' );
+
+/**
+ * Seed default NETREEMA pages and categories if they are missing.
+ */
+function architect_maybe_seed_content() {
+    if ( get_option( 'natreema_content_seeded' ) ) {
+        return;
+    }
+
+    architect_seed_default_content();
+    update_option( 'natreema_content_seeded', 1 );
+}
+add_action( 'init', 'architect_maybe_seed_content', 30 );
+
+/**
+ * Add Dynamics 365 article categories on existing installs.
+ */
+function architect_maybe_seed_d365_categories() {
+    if ( get_option( 'natreema_d365_categories_seeded' ) ) {
+        return;
+    }
+
+    foreach ( architect_article_category_names() as $category ) {
+        if ( ! term_exists( $category, 'category' ) ) {
+            wp_insert_term( $category, 'category' );
+        }
+    }
+
+    update_option( 'natreema_d365_categories_seeded', 1 );
+}
+add_action( 'init', 'architect_maybe_seed_d365_categories', 31 );
+
+/**
+ * Seed default pages, menu, and article categories once.
+ */
+function architect_seed_default_content() {
+    $categories = architect_article_category_names();
+
+    foreach ( $categories as $category ) {
+        if ( ! term_exists( $category, 'category' ) ) {
+            wp_insert_term( $category, 'category' );
+        }
+    }
+
+    $about_id   = architect_get_or_create_page( 'about', __( 'About', 'architect-theme' ), 'page-about.php' );
+    $contact_id = architect_get_or_create_page( 'contact', __( 'Contact', 'architect-theme' ), 'page-contact.php' );
+    $articles_id = architect_get_or_create_page( 'articles', __( 'Articles', 'architect-theme' ) );
+
+    if ( $articles_id && ! get_option( 'page_for_posts' ) ) {
+        update_option( 'page_for_posts', $articles_id );
+    }
+
+    if ( ! get_option( 'page_on_front' ) ) {
+        $front_id = architect_get_or_create_page( 'home', __( 'Home', 'architect-theme' ), 'front-page.php' );
+        if ( $front_id ) {
+            update_option( 'show_on_front', 'page' );
+            update_option( 'page_on_front', $front_id );
+        }
+    }
+
+    if ( ! wp_get_nav_menu_object( 'Primary' ) ) {
+        $menu_id = wp_create_nav_menu( 'Primary' );
+        $items   = array(
+            array( 'title' => __( 'Home', 'architect-theme' ), 'url' => home_url( '/' ) ),
+            array( 'title' => __( 'Articles', 'architect-theme' ), 'url' => $articles_id ? get_permalink( $articles_id ) : home_url( '/articles/' ) ),
+            array( 'title' => __( 'Projects', 'architect-theme' ), 'url' => get_post_type_archive_link( 'project' ) ),
+            array( 'title' => __( 'About', 'architect-theme' ), 'url' => $about_id ? get_permalink( $about_id ) : home_url( '/about/' ) ),
+            array( 'title' => __( 'Contact', 'architect-theme' ), 'url' => $contact_id ? get_permalink( $contact_id ) : home_url( '/contact/' ) ),
+        );
+
+        foreach ( $items as $item ) {
+            wp_update_nav_menu_item( $menu_id, 0, array(
+                'menu-item-title'  => $item['title'],
+                'menu-item-url'    => $item['url'],
+                'menu-item-status' => 'publish',
+                'menu-item-type'   => 'custom',
+            ) );
+        }
+
+        $locations            = get_theme_mod( 'nav_menu_locations', array() );
+        $locations['primary'] = $menu_id;
+        $locations['footer']  = $menu_id;
+        set_theme_mod( 'nav_menu_locations', $locations );
+    }
+}
+
+/**
+ * Create a page if it does not already exist.
+ */
+function architect_get_or_create_page( $slug, $title, $template = '' ) {
+    $existing = get_page_by_path( $slug );
+    if ( $existing ) {
+        if ( $template ) {
+            update_post_meta( $existing->ID, '_wp_page_template', $template );
+        }
+        return $existing->ID;
+    }
+
+    $page_id = wp_insert_post( array(
+        'post_title'   => $title,
+        'post_name'    => $slug,
+        'post_status'  => 'publish',
+        'post_type'    => 'page',
+        'post_content' => '',
+    ) );
+
+    if ( $page_id && ! is_wp_error( $page_id ) && $template ) {
+        update_post_meta( $page_id, '_wp_page_template', $template );
+        return $page_id;
+    }
+
+    return is_wp_error( $page_id ) ? 0 : $page_id;
+}
+
+/**
+ * Bundled NETREEMA logo URL.
+ */
+function architect_get_logo_url( $variant = 'light' ) {
+    $file = ( 'dark' === $variant ) ? 'logo-dark.png' : 'logo-light.png';
+    return get_template_directory_uri() . '/images/' . $file;
+}
+
+/**
+ * Output the site logo.
+ */
+function architect_the_logo( $variant = 'light' ) {
+    if ( 'light' === $variant && has_custom_logo() ) {
+        the_custom_logo();
+        return;
+    }
+
+    $class = ( 'dark' === $variant ) ? 'site-logo-img site-logo-img--dark' : 'site-logo-img';
+    printf(
+        '<a href="%1$s" class="custom-logo-link" rel="home"><img src="%2$s" class="%3$s" alt="%4$s" width="236" height="56" /></a>',
+        esc_url( home_url( '/' ) ),
+        esc_url( architect_get_logo_url( $variant ) ),
+        esc_attr( $class ),
+        esc_attr( get_bloginfo( 'name' ) ? get_bloginfo( 'name' ) : 'NETREEMA' )
+    );
+}
+
+/**
+ * Articles archive URL.
+ */
+function architect_get_articles_url() {
+    $posts_page = (int) get_option( 'page_for_posts' );
+    if ( $posts_page ) {
+        return get_permalink( $posts_page );
+    }
+
+    $page = get_page_by_path( 'articles' );
+    if ( $page ) {
+        return get_permalink( $page );
+    }
+
+    return get_post_type_archive_link( 'post' ) ? get_post_type_archive_link( 'post' ) : home_url( '/' );
+}
+
+/**
+ * Contact page URL.
+ */
+function architect_get_contact_url() {
+    $custom = get_theme_mod( 'header_cv_url' );
+    if ( $custom ) {
+        return $custom;
+    }
+
+    $page = get_page_by_path( 'contact' );
+    return $page ? get_permalink( $page ) : home_url( '/contact/' );
+}
+
+/**
+ * About page URL.
+ */
+function architect_get_about_url() {
+    $page = get_page_by_path( 'about' );
+    return $page ? get_permalink( $page ) : home_url( '/about/' );
+}
+
+/**
+ * Consultant phone, preferring the profile field.
+ */
+function architect_get_consultant_phone() {
+    $phone = get_theme_mod( 'profile_phone' );
+    if ( ! $phone ) {
+        $phone = get_theme_mod( 'contact_phone' );
+    }
+    return $phone;
+}
+
+/**
+ * tel: href from a display phone number.
+ */
+function architect_phone_href( $phone ) {
+    return preg_replace( '/[^0-9+]/', '', $phone );
+}
+
+/**
+ * Estimated reading time.
+ */
+function architect_reading_time( $post_id = null ) {
+    $post_id = $post_id ? $post_id : get_the_ID();
+    $words   = str_word_count( wp_strip_all_tags( get_post_field( 'post_content', $post_id ) ) );
+    $minutes = max( 1, (int) ceil( $words / 200 ) );
+
+    return sprintf(
+        /* translators: %d: minutes */
+        _n( '%d min read', '%d min read', $minutes, 'architect-theme' ),
+        $minutes
+    );
+}
+
+/**
+ * Primary navigation args.
+ */
+function architect_nav_menu_args( $extra = array() ) {
+    return array_merge( array(
+        'theme_location' => 'primary',
+        'menu_class'     => 'nav-menu',
+        'container'      => false,
+        'fallback_cb'    => 'architect_fallback_menu',
+    ), $extra );
+}
 
 /**
  * Fallback menu for primary navigation
@@ -900,11 +1035,10 @@ add_action( 'after_switch_theme', 'architect_theme_activation' );
 function architect_fallback_menu() {
     echo '<ul class="nav-menu">';
     echo '<li><a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html__( 'Home', 'architect-theme' ) . '</a></li>';
+    echo '<li><a href="' . esc_url( architect_get_articles_url() ) . '">' . esc_html__( 'Articles', 'architect-theme' ) . '</a></li>';
     echo '<li><a href="' . esc_url( get_post_type_archive_link( 'project' ) ) . '">' . esc_html__( 'Projects', 'architect-theme' ) . '</a></li>';
-    wp_list_pages( array(
-        'title_li' => '',
-        'depth'    => 1,
-    ) );
+    echo '<li><a href="' . esc_url( architect_get_about_url() ) . '">' . esc_html__( 'About', 'architect-theme' ) . '</a></li>';
+    echo '<li><a href="' . esc_url( architect_get_contact_url() ) . '">' . esc_html__( 'Contact', 'architect-theme' ) . '</a></li>';
     echo '</ul>';
 }
 
@@ -912,14 +1046,7 @@ function architect_fallback_menu() {
  * Fallback menu for footer navigation
  */
 function architect_footer_fallback_menu() {
-    echo '<ul>';
-    echo '<li><a href="' . esc_url( home_url( '/' ) ) . '">' . esc_html__( 'Home', 'architect-theme' ) . '</a></li>';
-    echo '<li><a href="' . esc_url( get_post_type_archive_link( 'project' ) ) . '">' . esc_html__( 'Projects', 'architect-theme' ) . '</a></li>';
-    wp_list_pages( array(
-        'title_li' => '',
-        'depth'    => 1,
-    ) );
-    echo '</ul>';
+    architect_fallback_menu();
 }
 
 /**
@@ -927,5 +1054,33 @@ function architect_footer_fallback_menu() {
  */
 function architect_sanitize_opacity( $value ) {
     $value = floatval( $value );
-    return ( $value >= 0 && $value <= 1 ) ? $value : 0.3;
+    return ( $value >= 0 && $value <= 1 ) ? $value : 0.15;
 }
+
+/**
+ * Change "Blog" archive labels toward Articles.
+ */
+function architect_document_title_parts( $title ) {
+    if ( is_home() && ! is_front_page() ) {
+        $title['title'] = get_the_title( get_option( 'page_for_posts' ) ) ? get_the_title( get_option( 'page_for_posts' ) ) : __( 'Articles', 'architect-theme' );
+    }
+    return $title;
+}
+add_filter( 'document_title_parts', 'architect_document_title_parts' );
+
+/**
+ * Prefetch fonts for performance.
+ */
+function architect_resource_hints( $urls, $relation_type ) {
+    if ( 'preconnect' === $relation_type ) {
+        $urls[] = array(
+            'href' => 'https://fonts.googleapis.com',
+        );
+        $urls[] = array(
+            'href'        => 'https://fonts.gstatic.com',
+            'crossorigin' => 'anonymous',
+        );
+    }
+    return $urls;
+}
+add_filter( 'wp_resource_hints', 'architect_resource_hints', 10, 2 );

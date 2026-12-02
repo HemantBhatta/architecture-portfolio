@@ -10,6 +10,7 @@ get_header();
 
 <div class="page-header">
     <div class="container">
+        <p class="section-eyebrow"><?php esc_html_e( 'Projects', 'architect-theme' ); ?></p>
         <h1 class="page-title"><?php single_term_title(); ?></h1>
         <?php if ( term_description() ) : ?>
             <div class="archive-description">

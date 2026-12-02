@@ -1,23 +1,20 @@
 <?php
 /**
- * Template part for displaying a message when no content is found
+ * No content found
  *
  * @package Architect_Theme
  */
 ?>
 
-<section class="no-results not-found">
-    <header class="page-header">
-        <h1 class="page-title"><?php esc_html_e( 'Nothing Found', 'architect-theme' ); ?></h1>
-    </header>
-
-    <div class="page-content">
+<div class="col-12">
+    <section class="empty-state">
+        <h3><?php esc_html_e( 'Nothing found', 'architect-theme' ); ?></h3>
         <?php if ( is_search() ) : ?>
-            <p><?php esc_html_e( 'Sorry, but nothing matched your search terms. Please try again with different keywords.', 'architect-theme' ); ?></p>
+            <p><?php esc_html_e( 'No articles or projects matched those keywords. Try Business Central, Finance & Operations, Power BI, or Copilot.', 'architect-theme' ); ?></p>
             <?php get_search_form(); ?>
         <?php else : ?>
-            <p><?php esc_html_e( 'It seems we can&rsquo;t find what you&rsquo;re looking for. Perhaps searching can help.', 'architect-theme' ); ?></p>
+            <p><?php esc_html_e( 'There is no content here yet. Publish an article or search the knowledge hub.', 'architect-theme' ); ?></p>
             <?php get_search_form(); ?>
         <?php endif; ?>
-    </div>
-</section>
+    </section>
+</div>

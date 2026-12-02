@@ -14,7 +14,9 @@ $categories = get_the_terms( get_the_ID(), 'project_category' );
             <?php if ( has_post_thumbnail() ) : ?>
                 <?php the_post_thumbnail( 'project-card' ); ?>
             <?php else : ?>
-                <img src="<?php echo esc_url( get_template_directory_uri() . '/images/placeholder.jpg' ); ?>" alt="<?php the_title_attribute(); ?>">
+                <div class="project-gallery-placeholder">
+                    <i class="fas fa-laptop-code" aria-hidden="true"></i>
+                </div>
             <?php endif; ?>
             <div class="project-card-overlay">
                 <span><?php esc_html_e( 'View Project', 'architect-theme' ); ?></span>

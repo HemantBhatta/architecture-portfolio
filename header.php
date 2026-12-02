@@ -16,95 +16,24 @@
 
 <header class="site-header">
     <div class="container">
-        <div class="row align-items-center">
-            <!-- Left: Brand/Logo -->
-            <div class="col-6 col-lg-3">
-                <?php if ( has_custom_logo() ) : ?>
-                    <?php the_custom_logo(); ?>
-                <?php else : ?>
-                    <a href="<?php echo esc_url( home_url( '/' ) ); ?>" class="site-logo">
-                        <?php bloginfo( 'name' ); ?>
-                    </a>
-                <?php endif; ?>
+        <div class="header-bar">
+            <div class="header-brand">
+                <?php architect_the_logo( 'light' ); ?>
             </div>
-            
-            <!-- Center: Navigation Menu (Desktop) -->
-            <div class="col-lg-6 d-none d-lg-block">
-                <nav class="main-navigation text-center" aria-label="<?php esc_attr_e( 'Primary Navigation', 'architect-theme' ); ?>">
-                    <?php
-                    wp_nav_menu( array(
-                        'theme_location' => 'primary',
-                        'menu_class'     => 'nav-menu justify-content-center',
-                        'container'      => false,
-                        'fallback_cb'    => 'architect_fallback_menu',
-                    ) );
-                    ?>
-                </nav>
-            </div>
-            
-            <!-- Right: CTA Buttons + Social (Desktop) -->
-            <div class="col-6 col-lg-3">
-                <div class="header-cta-wrapper d-flex align-items-center justify-content-end gap-3">
-                    <!-- Mobile Menu Toggle -->
-                    <button class="mobile-menu-toggle d-lg-none" aria-label="<?php esc_attr_e( 'Toggle menu', 'architect-theme' ); ?>" aria-expanded="false">
-                        <i class="fas fa-bars"></i>
-                    </button>
-                    
-                    <!-- Desktop: CV Download Button -->
-                    <?php
-                    $cv_url = get_theme_mod( 'header_cv_url', get_theme_mod( 'cta_button_2_url' ) );
-                    if ( $cv_url ) :
-                    ?>
-                        <a href="<?php echo esc_url( $cv_url ); ?>" 
-                           class="btn btn-sm btn-outline-dark rounded-pill d-none d-lg-inline-flex align-items-center gap-2" 
-                           target="_blank" 
-                           rel="noopener noreferrer">
-                            <i class="fas fa-download" aria-hidden="true"></i>
-                            <span><?php echo esc_html( get_theme_mod( 'header_cv_text', __( 'CV', 'architect-theme' ) ) ); ?></span>
-                        </a>
-                    <?php endif; ?>
-                    
-                    <!-- Desktop: Social Icons -->
-                    <?php
-                    $linkedin  = get_theme_mod( 'social_linkedin' );
-                    $instagram = get_theme_mod( 'social_instagram' );
-                    $behance   = get_theme_mod( 'social_behance' );
-                    
-                    if ( $linkedin || $instagram || $behance ) :
-                    ?>
-                        <div class="header-social-icons d-none d-lg-flex align-items-center gap-2">
-                            <?php if ( $linkedin ) : ?>
-                                <a href="<?php echo esc_url( $linkedin ); ?>" 
-                                   class="header-social-icon" 
-                                   target="_blank" 
-                                   rel="noopener noreferrer"
-                                   aria-label="<?php esc_attr_e( 'LinkedIn', 'architect-theme' ); ?>">
-                                    <i class="fab fa-linkedin-in" aria-hidden="true"></i>
-                                </a>
-                            <?php endif; ?>
-                            
-                            <?php if ( $instagram ) : ?>
-                                <a href="<?php echo esc_url( $instagram ); ?>" 
-                                   class="header-social-icon" 
-                                   target="_blank" 
-                                   rel="noopener noreferrer"
-                                   aria-label="<?php esc_attr_e( 'Instagram', 'architect-theme' ); ?>">
-                                    <i class="fab fa-instagram" aria-hidden="true"></i>
-                                </a>
-                            <?php endif; ?>
-                            
-                            <?php if ( $behance ) : ?>
-                                <a href="<?php echo esc_url( $behance ); ?>" 
-                                   class="header-social-icon" 
-                                   target="_blank" 
-                                   rel="noopener noreferrer"
-                                   aria-label="<?php esc_attr_e( 'Behance', 'architect-theme' ); ?>">
-                                    <i class="fab fa-behance" aria-hidden="true"></i>
-                                </a>
-                            <?php endif; ?>
-                        </div>
-                    <?php endif; ?>
-                </div>
+
+            <nav class="main-navigation" id="site-navigation" aria-label="<?php esc_attr_e( 'Primary Navigation', 'architect-theme' ); ?>">
+                <?php wp_nav_menu( architect_nav_menu_args() ); ?>
+            </nav>
+
+            <div class="header-actions">
+                <a href="<?php echo esc_url( architect_get_contact_url() ); ?>" class="btn-header-cta">
+                    <?php echo esc_html( architect_mod( 'header_cv_text', __( 'Request a Consultation', 'architect-theme' ) ) ); ?>
+                </a>
+                <button class="mobile-menu-toggle" type="button" aria-controls="site-navigation" aria-expanded="false" aria-label="<?php esc_attr_e( 'Toggle menu', 'architect-theme' ); ?>">
+                    <span class="menu-toggle-bar"></span>
+                    <span class="menu-toggle-bar"></span>
+                    <span class="menu-toggle-bar"></span>
+                </button>
             </div>
         </div>
     </div>

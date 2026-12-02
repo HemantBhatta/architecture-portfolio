@@ -79,14 +79,14 @@ while ( have_posts() ) :
                     
                     <?php if ( $location ) : ?>
                         <div class="project-meta-item">
-                            <div class="project-meta-label"><?php esc_html_e( 'Location', 'architect-theme' ); ?></div>
+                            <div class="project-meta-label"><?php esc_html_e( 'Client / Region', 'architect-theme' ); ?></div>
                             <div class="project-meta-value"><?php echo esc_html( $location ); ?></div>
                         </div>
                     <?php endif; ?>
                     
                     <?php if ( $typology ) : ?>
                         <div class="project-meta-item">
-                            <div class="project-meta-label"><?php esc_html_e( 'Typology', 'architect-theme' ); ?></div>
+                            <div class="project-meta-label"><?php esc_html_e( 'Solution Type', 'architect-theme' ); ?></div>
                             <div class="project-meta-value"><?php echo esc_html( $typology ); ?></div>
                         </div>
                     <?php endif; ?>
@@ -100,7 +100,7 @@ while ( have_posts() ) :
                     
                     <?php if ( $tools ) : ?>
                         <div class="project-meta-item">
-                            <div class="project-meta-label"><?php esc_html_e( 'Tools / Software', 'architect-theme' ); ?></div>
+                            <div class="project-meta-label"><?php esc_html_e( 'Platforms / Tools', 'architect-theme' ); ?></div>
                             <div class="project-meta-value"><?php echo esc_html( $tools ); ?></div>
                         </div>
                     <?php endif; ?>
@@ -116,7 +116,7 @@ while ( have_posts() ) :
                         <div class="project-meta-item mt-4">
                             <a href="<?php echo esc_url( $pdf_url ); ?>" class="btn-primary-custom d-block text-center" target="_blank" rel="noopener noreferrer">
                                 <i class="fas fa-download me-2"></i>
-                                <?php esc_html_e( 'Download PDF', 'architect-theme' ); ?>
+                                <?php esc_html_e( 'Download case study', 'architect-theme' ); ?>
                             </a>
                         </div>
                     <?php endif; ?>
